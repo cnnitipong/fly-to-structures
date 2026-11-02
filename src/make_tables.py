@@ -5,7 +5,7 @@ L=['self','1hop','2hop','central']; lab={'self':'self-only','1hop':'1-hop','2hop
 def fmt(x,f): return '--' if x is None else f.format(x)
 # structures
 rows=[]
-for n,name in [('T1','T1 planar 7$\\times$4'),('T2','T2 planar 13$\\times$5'),('T3','T3 spatial 7$\\times$3$\\times$3')]:
+for n,name in [('T1','T1'),('T2','T2'),('T3','T3')]:
     d=N[n]; rows.append(f"{name} & {d['N']} & {d['M']} & {d['cases']} & {d['r0_range'][0]:.2f}--{d['r0_range'][1]:.2f} & {d['feasible']['n']} & {d['marginal']['n']} & {d['infeasible']['n']} & {d['links']['1hop']} & {d['links']['2hop']} & {d['links']['central']} \\\\")
 open(root/'tex/table_structures.tex','w').write('\n'.join(rows)+'\n\\bottomrule\n')
 # results by category
@@ -14,8 +14,9 @@ for n in ['T1','T2','T3']:
     for g,gl in [('feasible','feasible'),('marginal','marginal'),('infeasible','infeasible')]:
         d=N[n][g]
         if d['n']==0: continue
-        for k in L:
-            e=d[k]; rows.append(f"{n} & {gl} ({d['n']}, LP {d['lp']:.2f}) & {lab[k]} & {e['final']:.3f} & {e['worst']:.3f} & {e['solved']}/{d['n']} & {fmt(e['steps'],'{:.0f}')} & {e['act']:.1f} \\\\")
+        for i,k in enumerate(L):
+            e=d[k]; head=f"{n} & {gl} & {d['lp']:.2f}" if i==0 else " & & "
+            rows.append(f"{head} & {lab[k]} & {e['final']:.3f} & {e['worst']:.3f} & {e['solved']}/{d['n']} & {fmt(e['steps'],'{:.0f}')} & {e['act']:.1f} \\\\")
         rows.append('\\midrule')
 open(root/'tex/table_results.tex','w').write('\n'.join(rows[:-1])+'\n\\bottomrule\n')
 # severity

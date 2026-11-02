@@ -103,7 +103,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <header><div class="wrap">
   <a class="brand" href="https://nitipong.com"><span class="np">NP</span><span class="full">Nitipong Praphaphankul</span></a>
   <nav id="nav"><a href="#idea">Idea</a><a href="#input">Input</a><a href="#model">Model</a><a href="#law">Control law</a><a href="#results">Results</a><a href="#code">Code</a></nav>
-  <a class="btn sm" href="https://github.com/cnnitipong" target="_blank" rel="noopener">GitHub</a>
+  <a class="btn sm" href="https://github.com/cnnitipong/fly-to-structures" target="_blank" rel="noopener">GitHub repo</a>
 </div></header>
 
 <main>
@@ -113,7 +113,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       <div class="kicker">Research tool · Adaptive structures</div>
       <h1>When a member fails, can a truss repair itself by listening only to its neighbours? <span>Fly-inspired local control.</span></h1>
       <p class="lead">A fruit fly walks without a central map: each leg reacts to a few signals from the legs next to it. Here every truss member does the same, with a force sensor, a length actuator and the overload signals of the members that share its joints.</p>
-      <div class="btns"><a class="btn" href="#input">Try the model</a><a class="btn ghost" href="#idea">How it works</a></div>
+      <div class="btns"><a class="btn" href="#input">Try the model</a><a class="btn ghost" href="#idea">How it works</a><a class="btn ghost" href="https://github.com/cnnitipong/fly-to-structures" target="_blank" rel="noopener">Code on GitHub</a></div>
     </div>
     <div class="card hero-vis reveal">
       <div class="cap"><span id="heroCap">T2 · 2-hop control · step 0</span><span>live</span></div>
@@ -244,7 +244,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 </div></section>
 
 <section class="sec" id="code"><div class="wrap">
-  <div class="sec-head reveal"><div class="sec-num">06 / Code</div><div><h2>The same law in Python</h2><p>This page is a JavaScript port of the Python model used in the manuscript (numpy, scipy for the LP optimum).</p></div></div>
+  <div class="sec-head reveal"><div class="sec-num">06 / Code</div><div><h2>The same law in Python</h2><p>This page is a JavaScript port of the Python model used in the manuscript (numpy, scipy for the LP optimum). The full code, data and figure scripts are at <a href="https://github.com/cnnitipong/fly-to-structures" target="_blank" rel="noopener">github.com/cnnitipong/fly-to-structures</a>.</p></div></div>
   <div class="two reveal">
 <pre>def control(f_d, S, A, sigma_a, mask, steps=600, dmax=1.0,
             gain=0.2, target=0.95, active=None):
@@ -260,15 +260,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         g = (e[:, None] * Sm).sum(0)           # what member k hears
         delta = np.clip(delta - gain * g / denom, -dmax, dmax)
     return delta</pre>
-    <div class="card pad"><h3>Cite</h3><p style="color:var(--soft)">N. Praphaphankul, <i>Neighbour-coupled local control for damage-adaptive truss structures inspired by the fly brain and insect leg coordination</i>, manuscript in preparation, 2026.</p>
+    <div class="card pad"><h3>Cite</h3><p style="color:var(--soft)">N. Praphaphankul and C. Khosakitchalert, <i>Neighbour-coupled local control for damage-adaptive truss structures inspired by the fly brain and insect leg coordination</i>, manuscript in preparation, 2026.</p>
       <p class="hint" style="margin-top:12px">Built on NeuroMechFly v2 (Wang-Chen et al., Nature Methods 2024), the FlyWire connectome (Dorkenwald et al., Nature 2024) and Walknet (Cruse 1990; Schilling et al. 2013).</p>
-      <div class="btns" style="margin-top:18px"><a class="btn" href="https://github.com/cnnitipong" target="_blank" rel="noopener">GitHub</a><a class="btn ghost" href="https://nitipong.com">nitipong.com</a></div>
+      <div class="btns" style="margin-top:18px"><a class="btn" href="https://github.com/cnnitipong/fly-to-structures" target="_blank" rel="noopener">View the repository</a><a class="btn ghost" href="https://github.com/cnnitipong/fly-to-structures/archive/refs/heads/main.zip">Download code (zip)</a><a class="btn ghost" href="https://nitipong.com">nitipong.com</a></div>
       <div id="plotmsg">Charts could not load (Plotly CDN unreachable). The truss drawing and the numbers still work.</div></div>
   </div>
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 Nitipong Praphaphankul · Department of Architecture, Chulalongkorn University</span><a href="https://nitipong.com">nitipong.com</a></div></footer>
+<footer><div class="wrap"><span>© 2026 Nitipong Praphaphankul and Chavanont Khosakitchalert · <a href="https://github.com/cnnitipong/fly-to-structures" target="_blank" rel="noopener">GitHub</a> · Architectural Intelligence Research Group, Faculty of Architecture, Chulalongkorn University</span><a href="https://nitipong.com">nitipong.com</a></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
 <script>if(!window.Plotly){document.write('<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"><\/script>')}</script>

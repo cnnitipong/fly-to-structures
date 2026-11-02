@@ -95,7 +95,7 @@ The same model runs in the browser at **https://nitipong.com/fly-to-structures**
 ## Citation
 ```bibtex
 @unpublished{praphaphankul2026fly,
-  author = {Praphaphankul, Nitipong},
+  author = {Praphaphankul, Nitipong and Khosakitchalert, Chavanont},
   title  = {Neighbour-coupled local control for damage-adaptive truss structures inspired by the fly brain and insect leg coordination},
   note   = {Manuscript in preparation},
   year   = {2026},
@@ -105,4 +105,4 @@ The same model runs in the browser at **https://nitipong.com/fly-to-structures**
 
 Built on NeuroMechFly v2 (Wang-Chen et al., *Nature Methods* 2024), the FlyWire connectome (Dorkenwald et al., *Nature* 2024), the male CNS connectome (Berg et al., *Cell* 2026) and Walknet (Cruse 1990; Schilling et al. 2013).
 
-MIT licence · Nitipong Praphaphankul · Department of Architecture, Chulalongkorn University
+MIT licence · Nitipong Praphaphankul ([ORCID](https://orcid.org/0000-0003-0301-2026)) and Chavanont Khosakitchalert ([ORCID](https://orcid.org/0000-0002-1115-7009), corresponding, Chavanont.K@chula.ac.th) · Architectural Intelligence Research Group, Faculty of Architecture, Chulalongkorn University
