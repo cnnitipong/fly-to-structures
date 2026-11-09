@@ -396,20 +396,14 @@
   "e0": 28,
   "ctrl": "none",
   "t_start": 20,
-  "t_fe": 150,
-  "nf_fe": 0,
+  "t_fe": 20,
+  "nf_fe": null,
   "runs": {
    "150": {
-    "collapse": false,
-    "stage": null,
+    "collapse": true,
+    "stage": "cooling",
     "failed": 0,
     "peak": 1.002
-   },
-   "200": {
-    "collapse": true,
-    "stage": "fire",
-    "failed": 0,
-    "peak": 1.001
    }
   }
  },

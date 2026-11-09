@@ -12,7 +12,7 @@ def _lin(n):
 FE={}
 for n in ['T1','T2','F1']:
     D={}
-    for suf in ('','_a','_b'):
+    for suf in ('','_a','_b','_n'):
         p=root/f'data/fe_{n}{suf}.json'
         if p.exists(): D.update(json.load(open(p)))
     if D:

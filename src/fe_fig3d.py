@@ -8,8 +8,8 @@ import matplotlib as mpl; from matplotlib.colors import ListedColormap
 pv.OFF_SCREEN=True
 root=Path(__file__).resolve().parent.parent; P=root/'figures/panels'
 SPECS=[a.split(':',3) for a in sys.argv[1:]] or [
-    ['T2c5_none_400','final','(a) No control','Fire 400 °C, heating: last converged state before collapse'],
-    ['T2c5_self_500','final','(b) Self-only control','Fire 500 °C, heating: last converged state before collapse'],
+    ['T2c5_none_400','final','(a) No control','Fire to 400 °C: last converged increment at 68 °C, collapse in the next increment'],
+    ['T2c5_self_500','final','(b) Self-only control','Fire to 500 °C: last converged increment at 440 °C (1 member buckled), collapse in the next'],
     ['T2c5_2hop_500','final','(c) Two-hop control','Fire 500 °C and cooling to 20 °C: converged, 3 members buckled']]
 BOW=2.5; CHI0=0.9529; SL=3.0
 CMAP=ListedColormap(mpl.colormaps['jet'](np.linspace(0.0,1.0,12)))      # banded rainbow contour, as in Abaqus/ANSYS
