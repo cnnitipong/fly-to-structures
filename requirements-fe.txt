@@ -1,0 +1,3 @@
+# nonlinear OpenSees verification and the 3D figure (Python 3.12 or later)
+openseespy==3.8.0
+pyvista

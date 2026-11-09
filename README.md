@@ -29,7 +29,8 @@ When a member of an adaptive truss fails, its neighbours are overloaded. Most ad
 ```bash
 git clone https://github.com/cnnitipong/fly-to-structures.git
 cd fly-to-structures
-pip install -r requirements.txt
+pip install -r requirements.txt          # linear model, figures and tests
+pip install -r requirements-fe.txt       # OpenSees verification and 3D figure (Python >= 3.12)
 pytest -q          # four checks: properties of S, EN 1993-1-2 factors and two results of the paper
 ./run_all.sh       # reproduces every number, table and figure (about 20 minutes)
 ```
