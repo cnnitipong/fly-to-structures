@@ -1,0 +1,278 @@
+\documentclass[review,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,graphicx,booktabs,subcaption,lineno,url,textcomp,xspace}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\hypersetup{pdftitle={Fly-inspired neighbour-coupled actuation arrests cascading failure of adaptive trusses under sequential impact and fire},pdfauthor={Nitipong Praphaphankul, Chavanont Khosakitchalert}}
+\makeatletter\pdfstringdefDisableCommands{\let\corref\@gobble\let\fnref\@gobble}\makeatother
+\graphicspath{{figures/panels/}}
+\journal{Engineering Structures}
+\newcommand{\dC}{\,\textdegree C\xspace}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.85}\setcounter{topnumber}{3}
+\begin{document}
+\begin{frontmatter}
+\title{Fly-inspired neighbour-coupled actuation arrests cascading failure of adaptive trusses under sequential impact and fire}
+\author[cu]{Nitipong Praphaphankul\fnref{fn1}}
+\author[cu]{Chavanont Khosakitchalert\corref{cor1}\fnref{fn2}}
+\ead{Chavanont.K@chula.ac.th}
+\cortext[cor1]{Corresponding author.}
+\fntext[fn1]{ORCID (N. Praphaphankul): 0000-0003-0301-2026.}
+\fntext[fn2]{ORCID (C. Khosakitchalert): 0000-0002-1115-7009.}
+\address[cu]{Architectural Intelligence Research Group, Faculty of Architecture, Chulalongkorn University, 254 Phayathai Road, Pathumwan, Bangkok 10330, Thailand}
+
+\begin{abstract}
+Hazards often come in sequence: an impact removes a member, a fire softens the steel around it, and the members that took over the load fail one after another. Can actuators built into the members, coordinated the way a walking insect coordinates its legs, stop such a cascade without a central computer? Each member corrects its actuator from its own overload and those of the members within one or two joints. Six steel trusses with 61 to 338 members lose a heavily loaded member; a fire then heats the damaged zone and cools, and rupture and buckling set off further failures. Without control the impact alone collapses most or all cases of every structure; control arrests most of them, except on the bridge. Under a uniform fire, two-hop coupling raises the critical temperature over self-only control by 72\dC on average over 39 cases and stays within 34\dC of centralised control. Under ISO 834 heating and cooling of protected members, it gives a longer fire resistance than self-only control in 35 of 39 cases and a shorter one in none. A nonlinear OpenSees model of the four planar systems, with buckling and rupture, reproduces 39 of 51 critical temperatures within 50\dC and confirms that control survives hotter fires than no control, but narrows the gain of coupling because buckled members keep part of their load. Only doubling the steel matches the controlled truss, and it still loses members. Actuators cancel restrained thermal expansion but cannot replace lost strength.
+\end{abstract}
+
+\begin{keyword}
+Multi-hazard \sep Fire following impact \sep Progressive collapse \sep Adaptive structures \sep Decentralised control \sep Repairability \sep OpenSees
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
+
+
+\section{Introduction}
+The sudden loss of a member is the standard scenario for progressive collapse assessment \cite{vlassis2008}, and a fire often follows the blast or impact that causes it. A structure that meets progressive collapse requirements at ambient temperature can still lose its stability when a fire reaches the damaged bay, in particular where the first event has stripped the fire protection \cite{neal2012}. The yield strength and stiffness of steel fall steeply above 400\dC \cite{en1993fire}, and heated members restrained by cooler neighbours develop large axial forces, which reviews of fire-induced progressive collapse list first among its drivers \cite{porcari2015}. Steel frames with a fire in one bay can collapse from 250\dC at high load ratios \cite{jiang2014}. In trusses the critical temperature of a member depends on the restraint from the rest of the truss and on how the forces redistribute \cite{jiang2025truss}, and in tubular space trusses the buckling of compression web members produces a brittle collapse that gives no warning and is best designed out \cite{li2026truss}. Fire following earthquake is treated with the same logic \cite{memari2014,covi2023}. In all of this work the protection after the first hazard is passive: redundancy, tying, section size and fire protection.
+
+Adaptive structures take the active route. Actuators in the members change the internal forces, so that a lighter structure meets its limits under rare loads or after damage \cite{senatore2019,reksowardojo2020,senatore2020,kelleter2020}. Damage-tolerant adaptive structures have so far been controlled from a model of the whole structure \cite{adam2007,korkmaz2011damage,wagner2020}, which puts the risk in the computer and network that the first hazard may disable; the same concern has led to decentralised vibration control of large buildings \cite{swartz2009,lei2012,gutierrezsoto2017}. A walking insect solves a similar problem: each leg sends a few signed influences to the legs next to it, a brain only sets the goal, and the gait survives the loss of a leg \cite{cruse1990,schilling2007,wangchen2024}. In a companion study the authors derived from this a member-level law in which each member listens only to the members within one or two joints, and showed that after the loss of one member two-hop coupling matches a centralised controller with 51 to 77 percent fewer communication links \cite{companion2026}. Fig.~\ref{fig:insect} shows the analogy: an actuated member plays a leg, and the members that share a joint with it play the adjacent legs.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figINSECT}
+\caption{Insect leg coordination (Walknet) and its structural analogue.}
+\label{fig:insect}
+\end{figure}
+
+The companion study treated one member loss at ambient temperature with yield as the only limit. This paper asks whether the law can hold a cascade once members buckle and rupture, while a fire removes capacity and through cooling. It contributes (i) a sequential impact, fire and cooling analysis of actuated trusses with EN 1993-1-2 material behaviour, an FE-calibrated buckling capacity and cascading failure on six structural systems; (ii) a comparison of four information structures against a linear-programming bound, with paired statistics; (iii) an ISO 834 analysis with heat transfer and cooling that gives the fire resistance in minutes; (iv) a comparison with strengthening, fire protection, an online centralised optimiser, ADMM and decentralised predictive control; and (v) a nonlinear OpenSees check in which the controller acts on the nonlinear structure.
+
+\section{Method}\label{sec:method}
+\subsection{Actuated truss and local control law}
+A truss with $M$ members is modelled as a linear elastic pin-jointed structure in which each member contains a length actuator imposing a free elongation $\delta_k$. With the compatibility matrix $\mathbf{B}$, the member stiffnesses $k_k = E A_k/L_k$ in $\mathbf{K}_m$ and $\mathbf{K} = \mathbf{B}^{\mathsf T}\mathbf{K}_m\mathbf{B}$, the member forces depend affinely on the elongations,
+\begin{equation}
+\mathbf{f} = \mathbf{f}_d + \mathbf{S}\,\boldsymbol{\delta},\qquad \mathbf{S} = \mathbf{K}_m\mathbf{B}\,\mathbf{K}^{-1}\mathbf{B}^{\mathsf T}\mathbf{K}_m - \mathbf{K}_m,
+\label{eq:affine}
+\end{equation}
+where $\mathbf{f}_d$ are the forces before actuation and $S_{jk}$ is the sensitivity of member $j$ to the elongation of member $k$; $\mathbf{S}$ is symmetric and negative semidefinite \cite{companion2026}. With the capacity $f_{a,k}$ of member $k$, its stress ratio $r_k = |f_k|/f_{a,k}$ and its overload $e_k = \max(0, r_k - r^\ast)$ above a target $r^\ast = 0.95$, each member updates its actuator by a masked and scaled descent step on the summed squared overload,
+\begin{equation}
+\delta_k \leftarrow \mathrm{clip}\!\left(\delta_k - \gamma\,\frac{\sum_{j \in \mathcal{N}(k)} e_j\,\mathrm{sgn}(f_j)\,S_{jk}/f_{a,j}}{\sum_{j \in \mathcal{N}(k)} \left(S_{jk}/f_{a,j}\right)^2},\; \pm\delta_{\max,k}\right),
+\label{eq:law}
+\end{equation}
+with gain $\gamma = 0.2$ and stroke $\delta_{\max,k}$. The mask $\mathcal{N}(k)$ sets the information structure: the member itself (self-only), the members sharing a joint with it (one-hop), their neighbours as well (two-hop), or all members (centralised). In the brain-level variant every member reports its overload upwards, one node broadcasts the largest value $e_{\max}$, and the signal becomes $e_j (e_j/e_{\max})^{p-2}$ with $p = 16$, which moves the law towards the minimiser of the peak ratio. The insect supplies the principle, signed local influences with the goal set from above, and Eq.~\eqref{eq:law} replaces the gait rules by the mechanics of the truss through $\mathbf{S}$; the derivation and the single-hazard results are in \cite{companion2026}.
+
+\subsection{Sequential impact, fire and cooling}\label{sec:mhmodel}
+The analysis is quasi-static and linear elastic between events, with S355 steel. The impact removes one heavily loaded member, whose stiffness drops to $10^{-3}$ of its value; it carries no force, sends no signal and loses its actuator.
+
+\emph{Fire.} Every member whose midpoint lies within 1.5 bay lengths of the removed member is heated to a uniform temperature $\theta$, 11 to 24 members on the planar trusses and 38 to 79 on the spatial truss. Following EN 1993-1-2 \cite{en1993fire}, a heated member has the stiffness $k_E(\theta)\,E A_k/L_k$, the tensile capacity $k_y(\theta)\,A_k\sigma_a$ and the free thermal elongation
+\begin{equation}
+\frac{\Delta L}{L} = 1.2\times10^{-5}\,\theta + 0.4\times10^{-8}\,\theta^2 - 2.416\times10^{-4}, \qquad 20 \le \theta < 750\dC,
+\label{eq:eth}
+\end{equation}
+which enters Eq.~\eqref{eq:affine} like an actuator elongation, so that restrained expansion produces forces through the same matrix $\mathbf{S}$. The compressive capacity is $A_k\sigma_a\,k_c(\theta)$, where $k_c$ is the buckling resistance relative to its value at 20\dC; the ambient design already includes buckling in the allowable stress. $k_c$ was computed in OpenSees (Section~\ref{sec:femodel}) for a pinned circular hollow section with non-dimensional slenderness $\bar\lambda = 0.5$, a bow of $L/1000$ and the EN 1993-1-2 stress-strain law of hot steel, heated and then compressed to its peak load (Fig.~\ref{fig:mhseq}). It falls much faster than $k_y$. At 300\dC the member keeps all of its yield strength but only 70 percent of its buckling resistance, because the proportional limit of hot steel drops early, and at 500\dC it keeps 50 percent. The code buckling factor relative to its own value at 20\dC, $k_y\chi_{fi}(\theta)/\chi_{fi}(20)$, would keep 96 and 74 percent and overestimates the resistance; relative to the ambient design resistance (curve a, $\chi = 0.92$) the code gives 78 and 61 percent, but already 82 percent at 20\dC. The parametric study repeats the calculation for $\bar\lambda = 0.2$ and 1.0. At 600\dC a heated member expands by five yield strains, which is the actuator stroke.
+
+\emph{What actuators can and cannot undo.} A heated member restrained by the rest of the truss is pushed into compression by $k\,\varepsilon_{th}L$ (Fig.~\ref{fig:mhtheory}a,b), the mechanism behind the restraint forces that drive fire-induced collapse \cite{porcari2015,shepherd2011}. Because the thermal elongation enters Eq.~\eqref{eq:affine} exactly like an actuator elongation, an actuator that retracts by the same amount restores the force (c), so restrained expansion is reversible as long as the stroke lasts. The strength loss is not (d). The excess force has to move to cooler neighbours, and organising that transfer is the job of Eq.~\eqref{eq:law}.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[b]{0.33\linewidth}\centering
+\includegraphics[width=\linewidth]{figMH_b}
+\caption{Reduction factors and the compressive capacity $k_c$.}
+\label{fig:mhseq}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.63\linewidth}\centering
+\includegraphics[width=\linewidth]{figMH_j}
+\caption{Fire effect on an actuated member.}
+\label{fig:mhtheory}
+\end{minipage}
+\end{figure}
+
+\emph{Verification.} A member in tension at utilisation $\mu_0 = 0.8$, 0.7 and 0.5 fails in the model at 491, 526 and 590\dC, against 496, 526 and 585\dC from EN 1993-1-2, clause 4.2.4, and the thermal strain at 600\dC equals the code value, $8.40\times10^{-3}$. A fully restrained heated member develops the force $-k_E E A\,\varepsilon_{th}$ \cite{porcari2015}, which the OpenSees model reproduces until the member buckles (Section~\ref{sec:fe}).
+
+\emph{Standard fire.} A time-domain analysis exposes the zone to the ISO 834 fire \cite{iso834} for a heating duration $t_h$, followed by the linear cooling of EN 1991-1-2, Annex A, with $\Gamma = 1$ \cite{en1991fire}. The steel temperatures follow EN 1993-1-2, clauses 4.2.5.1 and 4.2.5.2 \cite{en1993fire}, for protected members
+\begin{equation}
+\Delta\theta_a = \frac{\lambda_p A_p/V}{d_p\,c_a\rho_a}\,\frac{\theta_g - \theta_a}{1+\phi/3}\,\Delta t - \left(e^{\phi/10}-1\right)\Delta\theta_g,\qquad \phi = \frac{c_p\rho_p}{c_a\rho_a}\,d_p\,\frac{A_p}{V},
+\label{eq:prot}
+\end{equation}
+with $c_a(\theta_a)$ of clause 3.4.1.2, $\rho_a = 7850$\,kg/m$^3$ and 20\,mm of insulation with $\lambda_p = 0.12$\,W/(m\,K), $c_p = 1200$\,J/(kg\,K) and $\rho_p = 450$\,kg/m$^3$. For heavily insulated sections the formula tends to overestimate the steel temperature, which is on the safe side \cite{possidente2024}. The members are circular hollow sections with $D/t = 20$, so $A_p/V \approx 1/t$ and thin members heat faster than thick ones. Every 5 minutes of fire is one increment with 120 control steps and a failure check, until the steel has cooled. The fire resistance is the longest heating duration of the grid 15, 30, 45, 60, 90, 120, 180 and 240 minutes (5 to 40 minutes unprotected) that the truss survives through cooling, with every shorter one survived; the damage-free resistance is the longest with no failed member besides the removed one.
+
+\emph{Failure and collapse.} At the end of each control window a member fails if it is in tension above the rupture limit $r_u(\theta) f_y k_y(\theta)$ or in compression above its buckling capacity. Up to 300\dC $r_u = f_u/f_y = 470/355$, falling linearly to 1 at 400\dC, since EN 1993-1-2, Annex A, allows no strain hardening from 400\dC. Failures are applied one at a time, the most overloaded first, with the forces recomputed after each, until no further member fails. The structure has collapsed when the failed members leave a mechanism, detected as a displacement above 100 times the intact value with the failed members reduced to $10^{-8}$ of their stiffness, or when more than 15 percent of the members have failed.
+
+\emph{Sequence and measures.} After the impact the controllers have 360 steps before the first failure check. The fire then raises the zone temperature to $\theta_{max}$ in eight equal increments and cooling returns it to 20\dC in eight more, each followed by 120 control steps and a failure check. The capacity in Eq.~\eqref{eq:law} is the current tensile or compressive capacity according to the sign of the force; without control the actuators are locked. The critical temperature is the highest $\theta_{max}$ of the grid from 150 to 700\dC in steps of 50\dC that the truss survives with every lower one survived, and 20\dC when it collapses at the impact or at 150\dC. The residual load factor is the factor at which the first surviving member reaches its capacity under the final actuator setting, relative to the intact value. The ideal bound for a fire temperature is the smallest peak ratio any controller could reach on the heated structure with no further failure,
+\begin{equation}
+t^\ast = \min_{t,\,\boldsymbol{\delta}} t \quad \text{subject to} \quad -t\,f_{c,j} \le f_{d,j} + \mathbf{s}_j^{\mathsf T}\boldsymbol{\delta} \le t\,r_u f_{t,j}, \quad |\delta_k| \le \delta_{\max,k},
+\label{eq:lp}
+\end{equation}
+in which $\mathbf{f}_d$ includes the restrained thermal forces and $f_{c,j}$ and $f_{t,j}$ are the compressive and tensile capacities. $t^\ast \le 1$ means that an omniscient centralised optimiser would avoid every further failure, and the highest such temperature is the ideal critical temperature.
+
+\subsection{Nonlinear model in OpenSees}\label{sec:femodel}
+To test what the capacity checks and the complete removal of failed members do, the study is repeated for the four planar systems in OpenSees \cite{jiang2013opensees} with geometric and material nonlinearity. Each member is a pinned chain of four corotational fibre elements with the EN 1993-1-2 stress-strain law of hot steel (dispBeamColumnThermal, Steel01Thermal) and a bow of $L/1000$, plus a short cold actuator segment whose free elongation is imposed as an initial strain. The circular hollow sections have the diameter that gives $\bar\lambda = 0.5$ and the area of the linear design, with a bay of 3\,m; forces are normalised by the peak buckling resistance at 20\dC. The lost member is replaced by its force, which is ramped to zero in 40 steps, and the fire is applied in steps of 5\dC; the controller acts after each step. It is Eq.~\eqref{eq:law} with the linear sensitivity matrix of the damaged, heated truss as predictor, but it reads the forces from the nonlinear model and writes its elongations back to it, so buckling, yielding, hardening and post-buckling shedding come out of the analysis. A buckled member, with a bow above $L/50$, stays in the model and keeps whatever load it can carry. A member whose tension exceeds the rupture limit is removed: its elements are deleted and its force is ramped out of the joints, the controller acting meanwhile. A damped implicit dynamic phase carries the structure through the snap of a buckling member; a member that snaps through with no equilibrium is removed in the same way, and the truss has collapsed when even then no equilibrium is found, or by the criteria of the linear model.
+
+\section{Case studies}\label{sec:cases}
+Three ground-structure cantilevers are analysed: T1, a planar grid of 7 by 4 nodes with 81 members; T2, a planar grid of 13 by 5 nodes with 208 members; and T3, a spatial grid of 7 by 3 by 3 nodes with 338 members, with members between all nodes closer than 1.5 units. The nodes at $x = 0$ are fixed and a unit load acts downward at the tip. The members are fully stressed at 80 percent of the allowable stress, with a minimum area of 25 percent of the largest \cite{senatore2019}, and the stroke is five yield elongations. For the time-domain analysis the bay is 3\,m and the largest member a circular hollow section of 226 by 11.3\,mm (8000\,mm$^2$, $A_p/V = 89$\,m$^{-1}$); the smallest have $A_p/V = 177$\,m$^{-1}$. Five yield elongations are 25\,mm on a 3\,m member, within the range of linear actuators in series with the members \cite{senatore2020}, and the controller acts every 2.5\,s. The load ratio is 0.6, of the order of the accidental combination of EN 1990 for fire \cite{en1990}, or 1.0. The impact removes one of the twelve most loaded members, mirror images counted once, among those whose loss overloads the truss: 10 cases on T1, 8 on T2 and 7 on T3, of which 5, 6 and 7 are recoverable, with an ambient LP optimum after the impact of at most 1.0. Six controllers are run: none, self-only, one-hop, two-hop, centralised and two-hop with the broadcast.
+
+Three further systems test whether the results carry over: B1, a simply supported Pratt bridge truss of 12 panels with crossed diagonals and a deck load, 61 members; R1, a square-on-square double-layer space grid roof of 6 by 6 bays supported on its top perimeter, 288 members; and F1, a six-storey, three-bay frame with crossed braces under gravity and a lateral load of 15 percent of the gravity load, 78 members. They are treated in the same way, and a case enters the fire analysis when at least one controller survives the impact.
+
+The parametric study varies one at a time on T1 and T2, and in part on T3, the fire zone radius (1.0, [1.5], 2.0 and 3.0 bays), the stroke (2, [5] and 10 yield elongations), the control steps per increment, which stand for the actuator response time (30, [120] and 480), the heating increments (4, [8] and 16), the target $r^\ast$ (0.85, 0.90 and [0.95]), the load ratio (0.5, 0.7 and [1.0]), the slenderness $\bar\lambda$ (0.2, [0.5] and 1.0), the fraction of actuated members (0.25, 0.5 and [1.0], at random) and multiplicative sensor noise ([0], 5 and 10 percent). The OpenSees model is run on the four planar systems: on all fire cases of T1 and F1 and on the three cases of T2 in which the linear model separates self-only and two-hop control most, each with no control, self-only and two-hop control, and on every impact case of B1.
+
+\section{Results}\label{sec:results}
+\subsection{Impact: arresting the cascade}
+Table~\ref{tab:mh} summarises the results. Once compressed members buckle as soon as they exceed their capacity, the loss of one member starts a cascade. Without control the impact fails on average 4.2 members of T1, 9.1 of T2 and 15.7 of T3, and collapses 70, 100 and 71 percent of the cases. On the spatial truss a peak overload of 1.00 to 1.12 on a compressed member is enough: it buckles, the load it sheds buckles the next, and the chain runs on, the brittle mode found by Li et al. \cite{li2026truss}. Every controller, self-only control included, stops this. In the recoverable cases no member fails after the impact on T1 and T3, and on T2 five of six cases are arrested; the sixth, with an LP optimum of 0.98, collapses under every controller. At the impact the information structure matters little.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Multi-hazard results. Truss: all cases / recoverable cases. Failed and collapse after the impact are over all cases; the survival counts at 250, 300 and 350\dC, the mean critical temperature and the failed members after the 300\dC sequence (mean over survivors) are over the recoverable cases. The ideal row is the bound of Eq.~\eqref{eq:lp}.}
+\label{tab:mh}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{After impact} & \multicolumn{3}{c}{Survive fire of} & Critical & Failed after \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Truss & Controller & failed & collapse \% & 250 & 300 & 350 & temp. (\textdegree C) & 300\dC seq. \\
+\midrule
+\input{table_mh}
+\end{tabular}
+\end{table}
+
+\subsection{Fire: how hot the damaged truss can get}
+Without control no damaged truss survives a fire of 300\dC, since restrained expansion and strength loss push the mean peak ratio to 1.5 to 2.4 at that temperature. Self-only control reaches a mean critical temperature of 264\dC on T1, 223\dC on T2 and 357\dC on T3. Neighbour coupling raises these to 350\dC, 378 to 395\dC and 393 to 414\dC, that is 36 to 172\dC higher, and centralised control adds at most 10\dC. Self-only control falls short most on T2, where members near the zone unload themselves into heated neighbours. The ideal critical temperature is 430, 500 and 536\dC, so the best local controller recovers 76 to 80 percent of the temperature rise above ambient that an ideal optimiser tolerates. The rest is lost because the controllers aim at 0.95 of the capacity, without the reserve up to rupture that the bound uses, and react to each increment after it is applied.
+
+The brain-level broadcast, which brings the local law within 0.03 of the optimum after a single loss \cite{companion2026}, does not help the cantilevers: it reaches 350, 387 and 379\dC. It drives every member to the target and leaves no margin, so the next heating increment can buckle a compressed member that two-hop control, with its members at different margins, would absorb. Each increment produces a transient peak, typically 1.2 and up to 1.7 in surviving runs, which the controllers remove within the window (Section~\ref{sec:fe} drops this tolerance). Cooling caused only 5 of the 1489 collapses.
+
+\emph{Thermal strain or strength loss.} Separating the two effects in the ideal bound for T2 shows which one limits control. With thermal strain alone the ideal optimiser survives every temperature up to 700\dC (mean peak ratio 0.76 at 600\dC). With strength and stiffness loss alone the ideal critical temperature is 500\dC and the peak ratio at 600\dC is 1.15, as with both effects. Actuators can remove an imposed strain completely, but they cannot create strength; they can only route the load to where strength remains.
+
+\subsection{Residual state and repair demand}
+Fig.~\ref{fig:mhmap} follows a T2 case through a 450\dC sequence. Without control (a), 11 members fail in the impact cascade and leave a mechanism. Two-hop control holds the peak ratio at 0.95 at 450\dC by actuating the members in and around the heated zone (b), and after cooling (c) the actuators stay set over a wider region with no failed member. No uncontrolled truss survives the 300\dC sequence, and every controlled survivor ends it with no failed member besides the removed one. With the actuators left as they are, the controlled survivors carry 0.83 to 0.84 of the intact load factor with coupling and 0.80 to 0.84 with self-only control; re-tuning all surviving actuators after the fire raises this to 0.98 to 1.07 for coupled control, so the structure can carry nearly its full design load until the removed member is replaced.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\linewidth]{figMH_k}
+\caption{Failure cascade and rerouting: T2, member 103 lost, 450\dC.}
+\label{fig:mhmap}
+\end{figure}
+
+\subsection{Other structural systems}
+Table~\ref{tab:cases3} and Fig.~\ref{fig:cases3} extend the analysis to the bridge, the roof and the frame. In the bridge B1 every impact case collapses under every controller: the loss overloads a diagonal or chord member of the same panel beyond recovery (peak ratio 1.45 to 5.43), and once it fails the panel is a mechanism. The bridge is therefore left out of the fire analysis; Section~\ref{sec:fe} confirms its collapse with the nonlinear model. In the roof R1, whose response to heating is governed by restraint \cite{alinia2006}, an uncontrolled impact collapses 10 of the 12 cases and fails 19.8 members on average. Self-only and one-hop control still collapse a quarter of the cases, two-hop, centralised and broadcast control none; this is the only system in which listening two joints away rather than one decides survival at the impact. In the fire the roof separates the controllers most clearly, from 163\dC for self-only to 251\dC for two-hop, 285\dC for centralised and 283\dC for broadcast control, against an ideal 462\dC. In the frame F1 every uncontrolled impact collapses the frame and every controller arrests the cascade except in three cases; in the fire all controllers reach 163 to 186\dC against an ideal 217\dC. The controlled survivors of R1 and F1 end with no failed member besides the removed one.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Additional structures. Cases: impact cases / fire cases. Impact: mean failed members without control and collapse percentage without control, with self-only and with two-hop control. Critical temperature: mean over the fire cases.}
+\label{tab:cases3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{4}{c}{Impact} & \multicolumn{6}{c}{Mean critical temperature (\textdegree C)} \\
+\cmidrule(lr){4-7}\cmidrule(l){8-13}
+Truss & $M$ & Cases & failed & none \% & self \% & 2-hop \% & none & self & 2-hop & all & brain & ideal \\
+\midrule
+\input{table_cases}
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figMH_h}
+\caption{Additional structures and their mean critical temperature.}
+\label{fig:cases3}
+\end{figure}
+
+The critical temperature depends strongly on where the member is lost. Where coupling helps, it helps the weak cases most: on T2 two-hop control lifts two of the three weakest cases from 20 and 200\dC to 400 and 450\dC, and on R1 it shifts the upper half of the cases from 200 to 350\dC up to 300 to 450\dC. Over the 39 fire cases of the five systems two-hop control has the higher critical temperature in 24, the same in 14 and a lower one in 1; the mean difference is 72\dC with a 95 percent bootstrap interval of 46 to 100\dC, and the Wilcoxon signed-rank test gives $p < 10^{-4}$. Against centralised control it is lower by 14\dC on average (interval 5 to 26\dC), in 9 of 39 cases, mostly on R1.
+
+\subsection{Parametric study}
+Fig.~\ref{fig:param} shows the mean critical temperature of T2 against each parameter, with two-hop control on T1 for comparison. Four parameters matter. The load ratio dominates, as it does for frames in fire \cite{jiang2014}: at 0.7 and 0.5, two-hop control on T2 rises from 395 to 617 and 700\dC, and on T1 from 350 to 540 and 630\dC, with no failed member. The uncontrolled trusses also survive fires at these load ratios, 267 and 417\dC on T2, but lose up to 2 and up to 5 members. With half or a quarter of the members actuated, two-hop control on T2 falls to 282 and 165\dC, and self-only control drops to the level of no control, 20\dC, because a few actuated members push load into unactuated heated neighbours. With 30 instead of 120 steps per increment two-hop control on T2 falls to 337\dC, centralised control to 282\dC and the broadcast to 232\dC, since the larger moves of the global laws need more steps; 480 steps change the values on T2 by at most 16\dC. With 10 percent sensor noise two-hop control on T2 falls to 315\dC and self-only control to 88\dC.
+
+The zone size, the heating increments and the slenderness change two-hop control on T2 by at most 75\dC. A larger stroke helps mainly self-only control, from 110 to 337\dC on T2, and a target of 0.85 raises the broadcast to 403\dC, which again says that the broadcast needs a margin. Over all parametric runs on T1 and T2 no survivor under self-only or two-hop control has a failed member, against 0.6 and 2.3 on average for the uncontrolled survivors.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figMH_g}
+\caption{Parametric study, T2 (two-hop on T1 for comparison).}
+\label{fig:param}
+\end{figure}
+
+\subsection{Comparison with alternative strategies}\label{sec:compare}
+The law was compared on the recoverable cases of T1 and T2 with nine alternatives run through the same sequence (Fig.~\ref{fig:compare}). \emph{Passive strengthening} multiplies all areas by 1.25, 1.5 or 2. \emph{Passive fire protection} lowers the temperature of the heated members to $20 + \eta(\theta - 20)$ with $\eta = 0.75$ or 0.5 \cite{desilva2022}. The \emph{online centralised LP} solves Eq.~\eqref{eq:lp} on the current state in every window, with a small penalty on the moves, and sets all actuators; it is run intact, with its computer lost when the fire starts, and with the devices of the heated members lost, as is the two-hop law. \emph{Consensus ADMM} solves the two-hop-truncated programme by message exchange with the neighbours, with as many rounds per window as the local law has steps, or a quarter of them, with a penalty of 0.2 and an objective weight of $1/M$ (larger values diverged or stalled). \emph{Sequential decentralised model predictive control (DMPC)}, an iterative, independent scheme in the classification of \cite{scattolini2009}, lets each member in turn solve a linear programme over its own elongation with the constraints of all members within two hops; simultaneous and full-step versions diverged.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{figMH_m}
+\caption{Comparison with alternative strategies, recoverable cases of T1 and T2.}
+\label{fig:compare}
+\end{figure}
+
+Intact, the online centralised LP reaches about the same mean critical temperature as two-hop control, 360 against 350\dC on T1 and 403 against 395\dC on T2, and neither leaves a failed member. When the central computer is lost at the start of the fire, its trusses fall to 46 and 88\dC and 4 of the 5 and 4 of the 6 cases collapse. When the heated members lose their devices, both architectures fall to the level of no control, 72 and 20\dC. ADMM with the same number of rounds reaches 304 and 243\dC and loses 3 of the 6 cases of T2; with a quarter of the rounds it falls to 244 and 105\dC. Sequential DMPC reaches 204\dC on T1 and loses 5 of 6 cases of T2, stalling at the same stand-off as self-only control. Strengthening by 25, 50 and 100 percent gives 138, 224 and 340\dC on T1 and 88, 283 and 417\dC on T2, so only doubling the steel matches the controlled truss, and it then leaves 3.0 and 3.8 failed members on average: strengthening lowers the gravity stress ratios, whereas the restrained thermal forces grow with the stiffness. Fire protection does not stop the impact cascade, which collapses every case of T2, and with $\eta = 0.5$ reaches 142\dC on T1.
+
+\subsection{Standard fire: fire resistance in minutes}\label{sec:time}
+Under 60 minutes of ISO 834 heating a protected member peaks at 566\dC (thin) or 426\dC (thick), 49 and 65 minutes after the end of heating (Fig.~\ref{fig:time}a), so the zone develops temperature differences that the uniform fire does not produce. At the load ratio of 0.6 with protected members (Fig.~\ref{fig:time}b), the mean fire resistance of T1, T2, T3, R1 and F1 is 12, 15, 2, 5 and 0 minutes without control, 39, 68, 90, 40 and 32 minutes with self-only control, and 63, 120, 180, 68 and 47 minutes with two-hop control; on T3 four of seven cases survive the longest duration of the grid, so 180 minutes is a lower bound. Centralised control reaches the same values within a minute except on T2 (95 minutes), and the online centralised LP, run on T1, T2 and F1, 69, 140 and 48 minutes. At their fire resistance the uncontrolled trusses have lost 3.0 to 19.0 members on T1, T2, T3 and R1, against at most 1.7 with two-hop control. The damage-free resistance is zero without control, 39, 68, 60, 19 and 30 minutes with self-only control and 63, 120, 154, 68 and 47 minutes with two-hop control, 1.6 to 3.6 times longer.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figMH_n}
+\caption{Standard fire with heat transfer, protected members, load ratio 0.6.}
+\label{fig:time}
+\end{figure}
+
+Case by case (Fig.~\ref{fig:time}c), two-hop control gives a longer fire resistance than no control in all 39 cases and than self-only control in 35, and a shorter one in none; on average it adds 39 minutes to self-only control (95 percent interval 27 to 54 minutes, Wilcoxon $p < 10^{-6}$), and 47 minutes to its damage-free resistance. Against centralised control it wins 2 and loses 1 of 39 cases, against the broadcast 2 and 2, and against the online LP 0 and 3 of 20, where the LP adds 8 minutes on average. At full load no uncontrolled truss resists any fire of the grid, and the protected trusses resist 0 to 21 minutes on average with self-only and 2 to 43 minutes with two-hop control; unprotected members at the load ratio 0.6 resist 0 to 1, 2 to 12 and 3 to 27 minutes without control, with self-only and with two-hop control. In all three settings the advantage of two-hop over self-only control is significant at $p < 10^{-4}$, so the ranking of the uniform fire holds under a standard fire with heat transfer, member-specific heating and cooling.
+
+\subsection{Robustness to the failure model}\label{sec:robust}
+The failure model was varied on the recoverable cases of the five systems under the uniform fire. With the rupture ratio capped at 1.15 or 1.0, two-hop control loses at most 10\dC and self-only control up to 55\dC, so two-hop control stays ahead on T1, T2, T3 and R1, by 64 to 227\dC, and by 5\dC on F1. A collapse threshold of 30 percent changes no result. A post-buckling residual of 30 percent of the buckling capacity, as when a heated column re-stabilises at a lower force \cite{shepherd2011}, leaves two-hop control unchanged and lifts self-only control on T1 and T3 by 10 and 7\dC. With the relative EN 1993-1-2 buckling factor in place of the calibrated capacity, the critical temperatures rise by up to 232\dC and two-hop control stays above self-only control on every system, by 57 to 170\dC.
+
+\subsection{Nonlinear verification in OpenSees}\label{sec:fe}
+In one restrained member of the OpenSees model (Fig.~\ref{fig:fe}a), heating with the actuator locked builds up the elastic thermal force of the linear model until the member buckles at about 150\dC, after which the force follows the falling buckling resistance $k_c$. With the actuator retracting by the free thermal elongation the force stays at zero, so the basic mechanism holds with geometric and material nonlinearity.
+
+On the bridge both models agree: all 36 impact runs collapse. Of the 51 critical temperatures compared on T1, T2 and F1 (Fig.~\ref{fig:fe}b,c), 39 agree within 50\dC, and the nonlinear model is on average 21\dC hotter. On F1 the models agree in 26 of 27 comparisons. The differences are largest without control on T1, 178 against 72\dC on average, and for self-only control on T2, 350 against 173\dC, where buckled members that keep part of their load save trusses that the linear model, which removes them, lets collapse. The order between no control and control holds: in OpenSees two-hop control survives a hotter fire than no control in 15 of the 17 cases, by 181\dC on average, and a cooler one in none. The order between self-only and two-hop control holds less firmly. Of the eight cases in which the linear model puts two-hop control ahead, OpenSees confirms three, by 50 to 150\dC, ties four and reverses one by 50\dC; over the 17 cases two-hop control is 15\dC ahead.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figFE}
+\caption{Nonlinear verification in OpenSees.}
+\label{fig:fe}
+\end{figure}
+
+Fig.~\ref{fig:fe2} shows the T2 case of Fig.~\ref{fig:mhmap} in OpenSees. Without control the heated zone loses twelve members by rupture or snap-through and the truss collapses during a 400\dC fire (a). Self-only control survives 400\dC but collapses at 500\dC (b). Two-hop control survives 500\dC and the cooling with three buckled members in the heated zone that keep part of their load (c). Buckled members that keep load and yielding tension members that harden soften the cascade for every strategy, most for the weaker ones, while continuous failure checks forgive no transient peak. Control therefore arrests the cascade in both models, and at the OpenSees critical temperature the controlled trusses have at most three failed members, but the advantage of coupled over self-only control depends on how much load a buckled member keeps and is much smaller in the nonlinear model.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figFE2}
+\caption{Deformed OpenSees model of T2 with member 103 lost: contour of utilisation $|N|/N_{Rd}$, deformation to scale.}
+\label{fig:fe2}
+\end{figure}
+
+\section{Discussion}\label{sec:disc}
+Under a single loss, neighbour coupling mattered only in a marginal band of damage \cite{companion2026}. Once compressed members buckle, any member-level controller stops most impact cascades, and it is the fire that separates the information structures. Two-hop coupling needs no central computer and loses only 14\dC on average against centralised control, which matters when the first hazard can take out a central controller \cite{lei2012,gutierrezsoto2017}. The controller adds no capacity; it activates the alternative load paths that decide whether local damage spreads in a fire \cite{porcari2015,shepherd2011}, before the fire weakens the members next to the damage. Strengthening by up to half does not reach the controlled truss, and doubling the steel matches it but still loses members, each of which must be found, propped and replaced. The bridge shows the limit: where the loss leaves a panel that no actuation can stiffen, no controller helps. The broadcast helps after a single loss and on the roof but not on the cantilevers; a controller for sequential hazards should keep a margin that grows with the expected rate of degradation.
+
+The nonlinear model qualifies the result. Control of any kind arrests the cascade and survives much hotter fires than no control, but the benefit of listening to the neighbours is largest when a failed member drops its load at once. When buckled members keep part of their load, self-only control does better and the gap narrows. Two-hop control was never much worse than self-only control in either model, so it is the safer choice; how much better it is depends on the post-buckling behaviour of the members, which a design would have to establish.
+
+Three design rules follow: the benefit is largest at the load ratios of the fire situation; actuation should be dense around the members whose loss is credible, since a sparse layout can be no better than none; and the actuators must respond within a fraction of the time over which the fire changes the capacities.
+
+The analysis has limits. The main study is quasi-static and linear between events, and the nonlinear model covers the four planar systems but not the two spatial ones. The fire zone is fixed with uniform member temperatures, whereas travelling fires can heat members more \cite{sterngottfried2012,rackauskaite2017}. The devices are assumed to work in the fire. Conventional sensors are likely to be destroyed there, whereas thermocouples keep working \cite{jiang2020monitor}, and losing the devices in the heated zone costs any architecture all of its benefit. The trusses are idealised ground structures, and the results are comparative rather than design values.
+
+\section{Conclusions}
+A member-level control law inspired by insect leg coordination was tested on six actuated steel truss systems with 61 to 338 members under the loss of a heavily loaded member followed by fire and cooling, with cascading rupture and buckling, and checked with a nonlinear OpenSees model.
+\begin{enumerate}
+\item Without control, one member loss collapses most or all cases of every structure. Member-level control arrests the cascade in nearly every recoverable case; on the roof only two-hop or wider controllers do so in every case, and on the bridge no controller does.
+\item Under a uniform fire, two-hop coupling raises the critical temperature over self-only control by 72\dC on average over 39 cases (95 percent interval 46 to 100\dC) and stays within 34\dC of centralised control on every system.
+\item Under ISO 834 heating and cooling of protected members at a load ratio of 0.6, two-hop control gives a longer fire resistance than self-only control in 35 of 39 cases and a shorter one in none, 39 minutes longer on average, and the advantage holds at full load and for unprotected members.
+\item Actuators cancel restrained thermal expansion completely; the limit is the strength lost in the heated zone.
+\item The load ratio, the fraction of actuated members, the actuator response time and sensor noise govern the benefit. Controlled survivors keep 0.83 of the intact load factor with no further failed member, and re-tuning the actuators restores nearly all of it.
+\item The two-hop law matches an intact online centralised optimiser, which fails once its computer is lost, and does as well as or better than ADMM and sequential DMPC with the same communication. Only doubling the steel matches its survival temperature, and it leaves 3 to 4 failed members.
+\item The OpenSees model, with buckling, hardening and rupture, reproduces 39 of 51 critical temperatures of the planar systems within 50\dC, confirms the collapse of the bridge and that two-hop control survives hotter fires than no control in 15 of 17 cases, but narrows its advantage over self-only control to 15\dC because buckled members keep part of their load.
+\end{enumerate}
+Future work should extend the nonlinear model to spatial trusses, travelling fires, actuator fire protection, optimal actuator placement and an experimental prototype.
+
+\sloppy
+\section*{CRediT authorship contribution statement}
+\textbf{Nitipong Praphaphankul:} Conceptualization, Methodology, Software, Formal analysis, Visualization, Writing -- original draft. \textbf{Chavanont Khosakitchalert:} Conceptualization, Supervision, Validation, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+The code that reproduces every figure and table, the data and an interactive model are openly available \cite{dataset2026}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude (Anthropic) to assist with programming the simulations, preparing the figures and drafting and editing the text. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+\end{document}

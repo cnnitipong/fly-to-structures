@@ -1,0 +1,239 @@
+\documentclass[review,12pt]{elsarticle}
+\usepackage{amsmath,amssymb,graphicx,booktabs,subcaption,lineno,url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\hypersetup{pdftitle={Neighbour-coupled local control of damage-adaptive trusses inspired by fly leg coordination},pdfauthor={Nitipong Praphaphankul, Chavanont Khosakitchalert}}
+\makeatletter\pdfstringdefDisableCommands{\let\corref\@gobble\let\fnref\@gobble}\makeatother
+\graphicspath{{figures/panels/}}
+\journal{Structures}
+\begin{document}
+\begin{frontmatter}
+\title{Neighbour-coupled local control of damage-adaptive trusses inspired by fly leg coordination}
+\author[cu]{Nitipong Praphaphankul\fnref{fn1}}
+\author[cu]{Chavanont Khosakitchalert\corref{cor1}\fnref{fn2}}
+\ead{Chavanont.K@chula.ac.th}
+\cortext[cor1]{Corresponding author.}
+\fntext[fn1]{ORCID (N. Praphaphankul): 0000-0003-0301-2026.}
+\fntext[fn2]{ORCID (C. Khosakitchalert): 0000-0002-1115-7009.}
+\address[cu]{Architectural Intelligence Research Group, Faculty of Architecture, Chulalongkorn University, 254 Phayathai Road, Pathumwan, Bangkok 10330, Thailand}
+
+\begin{abstract}
+Adaptive structures that re-tune member forces after damage usually rely on a central controller with a model of the whole structure. The fruit fly coordinates its legs without one: a few descending signals set the goal and each leg reacts to signed signals from its neighbours. This paper transfers that organisation to actuated trusses. Each member has a force sensor and a length actuator and updates its elongation from the overload signals of the members within one or two joints; self-only, neighbour-coupled and centralised control differ only in a communication mask and are compared with the optimum of a linear programme. Three fully stressed cantilever trusses with 81, 208 and 338 members lose a heavily loaded member. When the optimum peak stress ratio is below 0.9, every scheme recovers. In the marginal band between 0.9 and 1.0, self-only control stalls at 1.29 while two-hop coupling reaches 1.01, equal to the centralised gradient, with 77 percent fewer links. The influence of an actuator falls by a factor of about four per joint, which explains why two hops suffice. A brain-level broadcast of the worst overload, one ascending report per member and one descending signal as in the fly central nervous system, reweights the local signals and cuts the mean gap to the optimum in the hard cases from 0.31 to 0.04 for one-hop and from 0.09 to 0.03 for two-hop control; three further load cases confirm this. Neighbour coupling matters where damage is severe relative to redundancy and margin.
+\end{abstract}
+
+\begin{keyword}
+Adaptive structures \sep Decentralised control \sep Damage tolerance \sep Truss \sep Bio-inspired control \sep Fly brain
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}
+Adaptive structures sense their state and change their internal forces through actuators, so that a lighter structure can meet strength limits under rare loads or after damage \cite{senatore2019,reksowardojo2019,reksowardojo2020}. Most reported schemes are centralised: a controller holds a model of the whole structure, reads every sensor and commands every actuator. Examples are the active tensegrity of Adam and Smith \cite{adam2008,adam2007}, the self-repair strategies of Korkmaz, Bel Hadj Ali and Smith \cite{korkmaz2010,korkmaz2011damage} and the fault-tolerant load compensation of a 25-actuator adaptive high-rise by Wagner et al. \cite{wagner2020}. Centralisation gives the best response but concentrates risk in one computer and one network, which the damaging event may also disable, and it scales poorly with the number of members \cite{korkmaz2011}. Decentralised control lets each actuator use local measurements \cite{bakule2008}; for adaptive buildings the structure has been partitioned into substructures with reduced-order models and one controller each \cite{wagner2020ifac,briem2025}, or observed with decentralised observers \cite{warsewa2021}, but these schemes keep a model of every substructure. A fully local law that reacts only to the member's own sensor can fail on a statically indeterminate structure, because unloading one member loads its neighbours and the agents work against each other.
+
+Walking insects solve an equivalent problem without a central map. A small set of signed influences between neighbouring legs, the Walknet rules of Cruse and co-workers, produces a stable gait \cite{cruse1990,cruse1998,schmitz2008,schilling2013}, keeps it after a leg is amputated \cite{schilling2007}, which is the counterpart of a structure losing a member, and explains a wide range of behavioural data without a central pattern generator \cite{schilling2020}. The fly simulator NeuroMechFly embeds these rules under a brain that only modulates the leg network \cite{lobato2022,wangchen2024}, and the connectomes of the fly brain and of the whole male central nervous system show how sparse the wiring behind this coordination is \cite{dorkenwald2024,shiu2024,berg2026}.
+
+This paper asks whether a truss in which every member reacts to its own overload and to that of the members sharing a joint with it can recover from the loss of a heavily loaded member, how much of a centralised controller's performance one-hop and two-hop coupling recover and at what cost, and why. The contribution is a member-level update law whose information structure is a communication mask, so that self-only, neighbour-coupled and centralised control are compared on equal terms and against the true optimum of a linear programme; a theory of why the first two hops carry almost all of the useful information; and a brain-level broadcast that brings the local law close to the optimum. Fig.~\ref{fig:overview} gives the problem and the main result at a glance. Section~\ref{sec:fly} maps the fly hierarchy to a truss, Section~\ref{sec:method} presents the model, the law and its properties, Section~\ref{sec:cases} the case studies, Section~\ref{sec:results} the results and Section~\ref{sec:disc} the discussion.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{\linewidth}\centering\includegraphics[width=0.9\linewidth]{figOV_a}\caption{A heavily loaded member of the planar truss T2 fails.}\end{subfigure}\\[4pt]
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{figOV_b}\caption{Member $k$ listens to its one-hop and two-hop neighbours; a brain node can broadcast the worst overload.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{figOV_c}\caption{Peak stress ratio after control for each way of listening.}\end{subfigure}
+\caption{The study at a glance.}
+\label{fig:overview}
+\end{figure}
+
+\section{From the fly brain to structural control}\label{sec:fly}
+The FlyWire connectome reconstructs 139,255 neurons of an adult fly brain \cite{dorkenwald2024}, and the male central nervous system connectome extends the map to the ventral nerve cord, so that brain and leg circuits can be studied as one network \cite{berg2026}. Two properties matter here. The wiring is sparse: the brain talks to the body through about 1,300 descending and 2,400 ascending neurons, a narrow bundle compared with the networks on either side \cite{dorkenwald2024}. And control is hierarchical: the brain sends a few descending signals such as walk, stop and turn, and local circuits in the nerve cord generate the stepping pattern from proprioceptive feedback \cite{lobato2022,wangchen2024}. NeuroMechFly v2 makes this explicit with a decentralised rule-based leg controller that implements the coordination rules of Cruse \cite{cruse1990,wangchen2024}: a swinging leg inhibits its front neighbour from swinging, and a leg in early or late stance excites its neighbours to swing. Each leg sums these signed, weighted influences from adjacent legs only, and a tripod gait emerges.
+
+Fig.~\ref{fig:fly} places the two hierarchies side by side. A member with a force sensor and a length actuator plays the role of a leg; two members sharing a joint are neighbours in the way adjacent legs are coupled through the body; the overload signal of a member corresponds to the state of a leg; and the signed sensitivity of one member's force to another member's actuation corresponds to the signed rule weight between two legs. The allowable stress is the descending command, the only global quantity, set once by the designer. The oscillator network that gives the fly its rhythm is not transferred, because the structural problem is quasi-static; the transferable principle is the information structure of the leg network.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{fig00_a}\caption{Fly: brain, descending and ascending neurons, and the leg-coordination network.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{fig00_b}\caption{Truss: designer, member network with joint-sharing neighbours, and the structure.}\end{subfigure}
+\caption{The fly's control hierarchy and its structural counterpart: a global level sets goals, local units act on what their neighbours report.}
+\label{fig:fly}
+\end{figure}
+
+\section{Method}\label{sec:method}
+\subsection{Structural model and control law}
+A truss with $M$ members is modelled as a linear elastic pin-jointed structure. Each member contains a length actuator that imposes a free elongation $\delta_k$, treated by the initial strain method. With the compatibility matrix $\mathbf{B}$, the member stiffnesses $k_k = E A_k / L_k$ collected in $\mathbf{K}_m$ and the load $\mathbf{F}$, equilibrium reads $\mathbf{K}\mathbf{u} = \mathbf{F} + \mathbf{B}^{\mathsf T}\mathbf{K}_m\boldsymbol{\delta}$ with $\mathbf{K} = \mathbf{B}^{\mathsf T}\mathbf{K}_m\mathbf{B}$, and the member forces are $\mathbf{f} = \mathbf{K}_m(\mathbf{B}\mathbf{u} - \boldsymbol{\delta})$, so that
+\begin{equation}
+\mathbf{f} = \mathbf{f}_d + \mathbf{S}\,\boldsymbol{\delta},\qquad \mathbf{S} = \mathbf{K}_m\mathbf{B}\,\mathbf{K}^{-1}\mathbf{B}^{\mathsf T}\mathbf{K}_m - \mathbf{K}_m,
+\label{eq:affine}
+\end{equation}
+where $\mathbf{f}_d$ are the forces of the damaged structure before actuation and $S_{jk} = \partial f_j / \partial \delta_k$ is the sensitivity of member $j$ to the elongation of member $k$ \cite{senatore2019}. Member $k$ has an allowable force $f_{a,k} = \sigma_a A_k$ and a stress ratio $r_k = |f_k| / f_{a,k}$; the structure is safe when $\max_k r_k \le 1$. The gradient of the total squared overload $J = \frac12\sum_j \max(0, r_j - r^\ast)^2$ with respect to $\delta_k$ is $\sum_j e_j\,\mathrm{sgn}(f_j)\,S_{jk}/f_{a,j}$ with $e_j = \max(0, r_j - r^\ast)$, a weighted sum of the overload signals that force sensors report. The local law is the masked and scaled descent step
+\begin{equation}
+\delta_k \leftarrow \mathrm{clip}\!\left(\delta_k - \gamma\,\frac{\sum_{j \in \mathcal{N}(k)} e_j\,\mathrm{sgn}(f_j)\,S_{jk}/f_{a,j}}{\sum_{j \in \mathcal{N}(k)} \left(S_{jk}/f_{a,j}\right)^2},\; \pm\delta_{\max,k}\right),
+\label{eq:law}
+\end{equation}
+where $\mathcal{N}(k)$ is the set of members whose signals member $k$ hears, $\gamma$ a common gain, $r^\ast = 0.95$ a target utilisation with a 5 percent margin and $\delta_{\max,k}$ the actuator stroke. The denominator makes the step the least-squares correction that member $k$ would make if it alone had to remove the overload it hears. Each member needs only its own force, the signals of its listeners and the sensitivities to them, which can be identified once by exciting each actuator and reading the neighbouring sensors. As in the insect rules, an overloaded neighbour inhibits elongations that load it further and excites those that unload it, with the weight $S_{jk}$, and the influence is confined to adjacent members. Fig.~\ref{fig:method} shows the loop. The gain $\gamma = 0.2$ is the same for all masks, chosen from a sweep over 0.2, 0.5 and 1.0 as the value with the lowest actuation for the same final ratios, so that differences come from the information alone.
+
+Four masks are compared: self-only control, $\mathcal{N}(k) = \{k\}$; one-hop coupling, the members sharing a joint with $k$; two-hop coupling, which adds their neighbours; and centralised control, all members, which is the full scaled gradient. The communication cost of a mask is the number of directed links $\sum_k |\mathcal{N}(k)| - M$. Because the model is linear, the best any controller can achieve is the linear programme
+\begin{equation}
+t^\ast = \min_{t,\,\boldsymbol{\delta}} \; t \quad \text{subject to} \quad |f_{d,j} + \mathbf{s}_j^{\mathsf T}\boldsymbol{\delta}| \le t\,f_{a,j}, \quad |\delta_k| \le \delta_{\max,k},
+\label{eq:lp}
+\end{equation}
+solved with HiGHS; a damage case is recoverable when $t^\ast \le 1$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figMETH}
+\caption{The method: the structure responds linearly to the actuators (left); at every step each member reads its force, computes its overload, hears the overloads of the members it listens to and updates its actuator (centre); the optional brain node returns the worst overload, which reweights the signals (right).}
+\label{fig:method}
+\end{figure}
+
+\subsection{Brain-level broadcast}
+Eq.~\eqref{eq:law} minimises the summed squared overload, whereas safety is decided by the largest ratio, which Eq.~\eqref{eq:lp} minimises. A local law approaches the minimax solution if it weights the worst members more, which requires one global quantity, the worst overload. This is what the brain level of the fly supplies: ascending neurons report the leg states and a few descending neurons broadcast a modulating signal to all leg circuits \cite{berg2026,wangchen2024}. Every member sends its overload $o_j = \max(0, r_j - r^\ast)$ upwards once per step, one node returns the largest value $o_{\max}$, and the signal in Eq.~\eqref{eq:law} becomes
+\begin{equation}
+e_j = o_j \left( o_j / o_{\max} \right)^{p-2}.
+\label{eq:reweight}
+\end{equation}
+This is the gradient of $\frac1p\sum_j o_j^{\,p}$ up to the factor $o_{\max}^{\,p-2}$, which the scaled step absorbs; since $(\sum_j o_j^{\,p})^{1/p} \to \max_j o_j$, larger $p$ moves the fixed point towards the minimiser of the peak overload. $p = 2$ recovers the original law. The broadcast adds two links per member, independent of the size of the structure.
+
+\subsection{Theoretical properties}\label{sec:theory}
+\emph{Structure of $\mathbf{S}$.} Eq.~\eqref{eq:affine} can be written $\mathbf{S} = -\mathbf{K}_m^{1/2}(\mathbf{I}-\mathbf{P})\mathbf{K}_m^{1/2}$ with $\mathbf{P} = \mathbf{K}_m^{1/2}\mathbf{B}\,\mathbf{K}^{-1}\mathbf{B}^{\mathsf T}\mathbf{K}_m^{1/2}$. Since $\mathbf{P}$ is an orthogonal projection, $\mathbf{S}$ is symmetric, which is Maxwell's reciprocity for actuators, and negative semidefinite, so lengthening a member always lowers its own force algebraically, $S_{kk} \le 0$. Reciprocity lets a member identify its sensitivities to its neighbours by reading its own force while they actuate. The computed matrices satisfy both properties to within $10^{-10}$ of their largest entry. Each ratio $r_j$ is the absolute value of an affine function of $\boldsymbol{\delta}$, so $J$ is convex on the stroke box and Eq.~\eqref{eq:lp} gives its peak-ratio optimum.
+
+\emph{Why self-only control stalls.} With $\mathcal{N}(k) = \{k\}$, Eq.~\eqref{eq:law} reduces to $\delta_k \leftarrow \mathrm{clip}(\delta_k + \gamma\, e_k\,\mathrm{sgn}(f_k) f_{a,k}/|S_{kk}|)$. At a fixed point either $e_k = 0$ or the clip is active, so every member that remains overloaded when self-only control stops must be at its stroke. All overloaded members at the end of the self-only runs indeed sit at $|\delta_k| = \delta_{\max,k}$: the members exhaust their stroke pushing load onto neighbours that push it back. Fig.~\ref{fig:theory}c shows this for the marginal case of T2, where both actuators reach their limit within 50 steps while the ratios settle at 1.44 and 1.20.
+
+\emph{Why two hops suffice.} The masked direction $\mathbf{d}_h$ differs from the gradient only by the terms of members outside the $h$-hop neighbourhood, whose weights decay with distance. For sparse symmetric positive definite matrices the entries of the inverse decay geometrically with distance \cite{demko1984}, and $\mathbf{K}^{-1}$ in Eq.~\eqref{eq:affine} inherits this from the sparsity of the truss. On the marginal case of T2 the median relative influence follows
+\begin{equation}
+|S_{jk}|/|S_{kk}| \approx C\,q^{\,h}, \qquad C = 0.53, \quad q = 0.36,
+\label{eq:decay}
+\end{equation}
+for hop distances $h$ from 1 to 5, with a coefficient of determination of 0.98 on the logarithm (Fig.~\ref{fig:theory}a); the medians are 0.25, 0.06 and 0.02 for one, two and three hops, a fall by a factor of about four over each of the first two hops. A masked step lowers $J$ for a small enough gain whenever $\cos(\mathbf{d}_h,-\nabla J) > 0$. Over 16 states sampled from the hard cases of T1 and T2 this cosine averages 0.27 for self-only control and is negative in some states, while it averages 0.64, 0.85 and 0.93 for one, two and three hops and never falls below 0.37, 0.74 and 0.86 (Fig.~\ref{fig:theory}b). Two hops therefore give a reliable descent direction; the structure supplies the rest, because every actuation changes the forces that all members read at the next step.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{figTH_a}\caption{Influence against hop distance, Eq.~\eqref{eq:decay}.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{figTH_b}\caption{Alignment of the local direction with the gradient.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{figTH_d}\caption{Self-only control: overloaded members at their stroke.}\end{subfigure}
+\caption{Why near neighbours carry the information (a, b) and why self-only control stalls (c).}
+\label{fig:theory}
+\end{figure}
+
+\section{Case studies}\label{sec:cases}
+Three ground-structure cantilevers are used (Table~\ref{tab:structures}): T1, a planar grid of 7 by 4 nodes; T2, a planar grid of 13 by 5 nodes; and T3, a spatial grid of 7 by 3 by 3 nodes, with unit spacing and members between all nodes closer than 1.5 units. The nodes at $x=0$ are fixed and a unit load acts downward at the bottom tip node, shared between the three bottom tip nodes of T3. The members are sized as an adaptive structure would be, fully stressed at 80 percent of the allowable stress with a minimum area of 25 percent of the largest, iterated eight times \cite{senatore2019}; with uniform areas, which were tried first, no single loss overloads any member. The stroke is five yield elongations, $\delta_{\max,k} = 5\,\sigma_a L_k/E$, about one percent of the length for steel, and all quantities are non-dimensional because the response is linear. Damage is the loss of one of the twelve most loaded members, with mirror-image members counted once, modelled by reducing its area to $10^{-3}$; the removed member carries no stress and sends no signal. Losses that leave the structure within its limit are discarded, leaving 10 cases on T1, 8 on T2 and 7 on T3, classified by $t^\ast$ as feasible ($\le 0.9$), marginal (0.9 to 1.0) or infeasible ($>1.0$). A second series removes two members, 8 cases each on T2 and T3. Each controller runs 600 steps, and a case is solved when the peak ratio reaches 1.0.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Case study structures: nodes, members, single-member damage cases, peak stress ratio after the loss, cases by class of the LP optimum and communication links of each mask.}
+\label{tab:structures}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrcrrrrrr@{}}
+\toprule
+ & & & & Peak ratio & \multicolumn{3}{c}{Cases by class} & \multicolumn{3}{c}{Communication links} \\
+\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Truss & Nodes & Memb. & Cases & after loss & Feas. & Marg. & Infeas. & 1-hop & 2-hop & central \\
+\midrule
+\input{table_structures}
+\end{tabular}
+\end{table}
+
+\section{Results}\label{sec:results}
+\subsection{A marginal case}
+Fig.~\ref{fig:conv}a follows the marginal case of T2 shown in Fig.~\ref{fig:overview}a: the loss of a top-chord member in the second bay raises the peak ratio to 1.65, with eight members over the limit, and the LP optimum is 0.98. Self-only control reduces the ratio to 1.12 within 34 steps, then rises and stalls at 1.44, the stand-off explained in Section~\ref{sec:theory}. One-hop coupling drifts between 1.07 and 1.13, while two-hop coupling and the centralised gradient both settle at 1.06. None reaches the optimum, because the scaled gradient is a descent method and not an optimiser, but two-hop coupling gets exactly as far as the centralised law. Self-only control actuates 17 members, all inside the overloaded cluster; two-hop coupling actuates 69 across the first five bays and spreads the bypass over a wider region, so that the peak is shared by eight members marginally above the limit rather than two far above it. The cost is actuation: the one-hop controller reaches its stroke on twelve members, because each corrects the overload it hears without knowing that its neighbours do the same, whereas the centralised controller moves no member by more than 1.2 yield elongations.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{fig02_a}\caption{Recovery of the marginal case; the structure is safe below 1.0.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{fig02_b}\caption{Final result of each case on T2; bars mark the LP optimum, shading the feasible (light), marginal (dark) and infeasible (white) cases.}\end{subfigure}
+\caption{Self-only control stalls where neighbour-coupled control reaches the level of centralised control.}
+\label{fig:conv}
+\end{figure}
+
+\subsection{Feasible, marginal and infeasible damage}
+Table~\ref{tab:results} gives the means by class and Fig.~\ref{fig:regime} places every case of the three trusses and both damage series against its LP optimum. Three regimes appear. In the feasible cases every mask brings the structure to the 0.95 target, self-only control fastest, in a median of 5 and 20 steps on T1 and T2 against 10 and 35 for the centralised gradient, and with the least actuation. In the marginal cases the masks separate: on T2 self-only control stalls at a mean of 1.29 and solves neither case, one-hop coupling reaches 1.05, two-hop coupling 1.013 and the centralised gradient 1.012, each of the coupled masks solving one; the marginal case of T1, with $t^\ast = 0.90$, is solved by all. In the infeasible cases no controller reaches the limit, but the mean final ratio on T1 is 1.85 for self-only, 1.69 for one-hop, 1.50 for two-hop and 1.51 for centralised control against $t^\ast = 1.42$. Across all regimes two-hop coupling reproduces the centralised gradient to within 0.015 with 51 percent fewer links on T1 and 77 percent fewer on T2. The improvement of two-hop coupling over self-only control is zero in every feasible case, 0.24 on average and up to 0.40 in the marginal cases and 0.32 in the infeasible ones (Fig.~\ref{fig:regime}b), but only in the marginal band does it bring the structure to or within 8 percent of the limit. In the marginal and infeasible cases the actuation ranking reverses: the centralised gradient uses the least, two-hop coupling two to three times more and one-hop coupling four to six times more on T2.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Mean results over the single-member damage cases by class. LP is the mean LP optimum of the class; the number of cases is the denominator of the solved column; worst is the largest final peak ratio; steps is the median number of steps to a ratio of 1.0 among solved cases; actuation is the mean $\sum_k|\delta_k|$ in yield elongations.}
+\label{tab:results}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrlrrrrr@{}}
+\toprule
+Structure & Class & LP & Controller & Final ratio & Worst & Solved & Steps & Actuation \\
+\midrule
+\input{table_results}
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{fig10_a}\caption{Final peak ratio against the LP optimum for every case; points on the dotted diagonal are optimal.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{fig10_b}\caption{Improvement of coupled over self-only control.}\end{subfigure}
+\caption{Neighbour coupling matters when the best possible result lies near the limit.}
+\label{fig:regime}
+\end{figure}
+
+\subsection{Communication radius}
+Fig.~\ref{fig:hops} extends the radius to five hops on the ten cases of T1 and T2 with $t^\ast > 0.9$. The final ratio exceeds the centralised one by 0.27 on average with self-only control and by 0.12 with one hop, and from two hops on it stays within 0.03 of the centralised value, while the links per member rise from 11 and 12 at one hop to 39 and 48 at two hops and 78 and 139 at five, against 80 and 207 for centralised control on T1 and T2. Two hops are therefore the smallest radius that captures the gradient, as the decay of Eq.~\eqref{eq:decay} predicts.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{fig11_a}\caption{Extra peak ratio left by listening to fewer members than all.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\linewidth]{fig11_b}\caption{Links per member against radius.}\end{subfigure}
+\caption{Two hops are enough: the result stops improving while the communication cost keeps rising.}
+\label{fig:hops}
+\end{figure}
+
+\subsection{Redundancy, disturbances and two-member damage}
+On the spatial truss T3 every loss raises the peak ratio only to 1.00 to 1.12 and every case is feasible, with $t^\ast$ of 0.71 to 0.79, because each member has 21 one-hop neighbours and the lost load path has many alternatives. All masks solve every case in 9 to 11 steps and self-only control uses the least actuation, 1.6 yield elongations against 4.6 for the centralised gradient; the one-hop actuation stays within the cluster around the removed member (Fig.~\ref{fig:space}). With two members removed, all 8 cases of T3 are again feasible and solved by every mask, whereas on T2 the mean peak ratio after the loss is 1.75, the mean LP optimum 1.18 and only one case is solved by any mask; self-only control leaves a mean of 1.56, one-hop 1.40, two-hop 1.27 and centralised control 1.28. Under disturbances, the one-hop controller on the six feasible and marginal cases of T2 is unaffected in the feasible cases; in the marginal ones, losing 20 or 50 percent of the neighbour messages raises the mean final ratio only from 1.05 to 1.06 and 1.09, because a lost message delays a correction without biasing it, whereas sensor noise of 5 and 10 percent raises it to 1.10 and 1.30, because a member near its limit reacts to noise with full-stroke corrections.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig14_grid}
+\caption{Spatial truss T3, first case, as plan views of its three layers (columns), supports at $x=0$ shaded, load points as black squares and the removed member crossed. Members inside a layer are solid; members rising to the layer above are dashed in the panel of their lower end. (a)~After the loss and (b)~after one-hop control, members above 0.9 of their limit, darker and thicker for higher ratio; (c)~members actuated by one-hop control, darker and thicker for larger elongation.}
+\label{fig:space}
+\end{figure}
+
+\subsection{Brain-level reweighting}
+The reweighting of Eq.~\eqref{eq:reweight} was applied to the six hard cases of T1 and T2 with $0.9 < t^\ast < 1.5$. Fig.~\ref{fig:reweight}a shows the mean gap between the final peak ratio and $t^\ast$: for one-hop control it falls from 0.31 with $p = 2$ to 0.04 with $p = 16$, for two-hop control from 0.09 to 0.03 and for the centralised gradient from 0.10 to 0.04. Self-only control benefits too, from 0.57 to 0.13, but stays well above the coupled laws, so the descending and the neighbour channels are complementary. Actuation falls at the same time, from 154 to 98 yield elongations for one-hop and from 76 to 46 for two-hop control, because members stop correcting overloads that are not limiting. With the broadcast, one-hop control with 11.7 links per member plus two broadcast links performs as well as two-hop control with 48 and the centralised gradient with 207 on T2. A local variant that replaces $o_{\max}$ by the largest overload a member hears reaches the same values in five of the six cases but leaves 1.14 instead of 1.05 in the marginal case of T2. To test the dependence on the load, T2 was re-sized and re-analysed under a mid-span load, three bottom-chord loads and a uniform load, giving 27 distinct cases of which 14 are hard (Fig.~\ref{fig:reweight}c). Without the broadcast the mean gap is 0.36, 0.17, 0.07 and 0.09 for self-only, one-hop, two-hop and centralised control, the same ranking as for the tip load; with it and $p = 16$ it falls to 0.08, 0.04, 0.03 and 0.03, and every feasible case still ends below 0.96.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{fig13_a}\caption{Mean gap to the optimum over the six hard cases against $p$.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{fig13_b}\caption{First case of T2 with and without the broadcast.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{fig15_a}\caption{Mean gap over the 14 hard cases of three further load cases.}\end{subfigure}
+\caption{The brain-level broadcast brings every controller close to the best possible result.}
+\label{fig:reweight}
+\end{figure}
+
+\section{Discussion}\label{sec:disc}
+The mechanism behind the results is the conflict between adjacent agents in a statically indeterminate structure. The diagonal sensitivity always lets a member unload itself, but the off-diagonal terms of members sharing a joint are a quarter of the diagonal in median, and ignoring them means that each member sheds load onto neighbours that shed it back. When the damaged structure has slack, this stand-off ends below the limit and self-only control suffices, as in the feasible cases and on T3; near the edge of feasibility only a member that hears its neighbours can break it, and two hops recover the centralised gradient because the influence beyond them is below 2 percent of the diagonal. This is also why the insect rules act only between adjacent legs \cite{cruse1990}.
+
+Two findings temper the case for locality. The scaled gradient with $p = 2$ does not reach the LP optimum in the marginal band, but most of the gap is an objective mismatch, which the broadcast of Eq.~\eqref{eq:reweight} closes to about 0.03 with the same masks. Model-based methods such as the force method of Reksowardojo et al. \cite{reksowardojo2019}, the grouped stochastic search of Korkmaz et al. \cite{korkmaz2011damage} and the constrained optimisation of Wagner et al. \cite{wagner2020} find the remaining coordinated moves directly, so a practical scheme would use the local law as the fast first response and a model-based optimiser, where one survives, as the second. Locality also costs actuation where it matters, as Briem et al. found for decentralised predictive control of an adaptive high-rise \cite{briem2025}; a consensus term between neighbours \cite{guo2022}, the counterpart of inhibition between adjacent legs, is the natural remedy.
+
+The model is linear and static, so the dynamics of sudden member loss, buckling and material nonlinearity are not represented; every member is assumed actuated, whereas a practical structure would actuate a subset, which the framework supports by emptying the masks of unactuated members; the sensitivities are assumed known for the damaged state; and the trusses are idealised ground structures sized by a fully stressed rule rather than a code design.
+
+\section{Conclusions}
+A local control law for actuated trusses was derived in which each member updates its elongation from its own overload and the signed overload signals of the members within one or two joints, in the way a walking insect coordinates its legs, and compared with self-only and centralised versions of the same law and with the LP optimum on trusses with 81, 208 and 338 members.
+\begin{enumerate}
+\item When the optimum peak ratio is below 0.9 every scheme recovers, self-only control fastest and cheapest. In the marginal band between 0.9 and 1.0, self-only control stalls at 1.29 while two-hop coupling reaches 1.01, equal to the centralised gradient, with 51 to 77 percent fewer links.
+\item Self-only control stalls because every member left overloaded is at its stroke; two hops suffice because the influence of an actuator falls by a factor of about four per hop over the first two hops and the two-hop direction is always a descent direction.
+\item Locality costs actuation: in the hard cases the local controllers move the members two to six times more than the centralised gradient on T2.
+\item One ascending report per member and one descending broadcast of the worst overload, as in the fly central nervous system, reduce the mean gap to the optimum from 0.31 to 0.04 for one-hop and from 0.09 to 0.03 for two-hop control with less actuation, also under three further load cases.
+\item On the redundant spatial truss every scheme recovers and coupling is not needed.
+\end{enumerate}
+Future work should add a consensus term to reduce actuation, couple the law with a model-based optimiser, and address dynamic response, partial actuation and an experimental prototype.
+
+\sloppy
+\section*{CRediT authorship contribution statement}
+\textbf{Nitipong Praphaphankul:} Conceptualization, Methodology, Software, Formal analysis, Visualization, Writing -- original draft. \textbf{Chavanont Khosakitchalert:} Conceptualization, Supervision, Validation, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+The code that reproduces every figure and table, the data and an interactive model are openly available \cite{dataset2026}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude (Anthropic) to assist with programming the simulations, preparing the figures and drafting and editing the text. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+\end{document}

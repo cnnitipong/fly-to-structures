@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper."
-title: "fly-to-structures: neighbour-coupled local control for damage-adaptive trusses inspired by the fly brain"
+title: "fly-to-structures: fly-inspired neighbour-coupled actuation for damage-adaptive trusses under single and multi-hazard events"
 authors:
   - family-names: Praphaphankul
     given-names: Nitipong

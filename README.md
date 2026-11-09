@@ -14,7 +14,7 @@
 <p align="center"><a href="https://nitipong.com/fly-to-structures">Interactive model</a> · <a href="#quick-start">Quick start</a> · <a href="#method">Method</a> · <a href="#results">Results</a> · <a href="#citation">Citation</a></p>
 
 ## Contents
-1. [Why](#why) 2. [Quick start](#quick-start) 3. [Method](#method) 4. [Results](#results) 5. [Repository](#repository) 6. [Web model](#web-model) 7. [Citation](#citation)
+1. [Why](#why) 2. [Quick start](#quick-start) 3. [Method](#method) 4. [Results](#results) 5. [Multi-hazard](#multi-hazard-impact-fire-and-cooling) 6. [Repository](#repository) 7. [Web model](#web-model) 8. [Citation](#citation)
 
 ## Why
 When a member of an adaptive truss fails, its neighbours are overloaded. Most adaptive structures recover with a central controller that holds a model of the whole structure. A fruit fly coordinates six legs without one: the brain sends a few descending signals and each leg reacts to signed signals from its neighbours. This repository transfers that organisation to a truss in which every member has a force sensor and a length actuator.
@@ -30,7 +30,7 @@ When a member of an adaptive truss fails, its neighbours are overloaded. Most ad
 git clone https://github.com/cnnitipong/fly-to-structures.git
 cd fly-to-structures
 pip install -r requirements.txt
-pytest -q          # two checks: properties of S and one result of the paper
+pytest -q          # four checks: properties of S, EN 1993-1-2 factors and two results of the paper
 ./run_all.sh       # reproduces every number, table and figure (about 20 minutes)
 ```
 
@@ -74,6 +74,25 @@ $$\delta_k\leftarrow\mathrm{clip}\Big(\delta_k-\gamma\,\frac{\sum_{j\in\mathcal 
 
 Two-hop control needs 51 to 77 percent fewer communication links than centralised control. On the redundant spatial truss every scheme recovers and coupling is not needed.
 
+## Multi-hazard: impact, fire and cooling
+<p align="center"><img src="figures/panels/figMH_a.png" width="88%" alt="Sequence of the multi-hazard analysis"></p>
+
+An impact removes a member, a fire heats every member within 1.5 bays of it (EN 1993-1-2 yield, stiffness and buckling factors and thermal strain of S355 steel) and the zone cools back to 20 °C. After each control window a member ruptures in tension above $f_u/f_y = 1.32$ or buckles in compression above its capacity, one at a time, so failures cascade. `src/multihazard.py` runs the sequence for every controller; `src/mh_bound.py` gives the ideal centralised bound (LP).
+
+| Mean over cases | no control | self-only | 2-hop | centralised | ideal (LP) |
+|---|---|---|---|---|---|
+| members failed by the impact, T1 / T2 / T3 (all cases) | 4.5 / 10.6 / 17.1 | 2.8 / 3.0 / 0 | 2.8 / 2.8 / 0 | 2.4 / 2.8 / 0 | – |
+| highest fire temperature survived, °C, T1 / T2 / T3 (recoverable cases) | 20 / 260 / 20 | 288 / 235 / 457 | 450 / 412 / 514 | 450 / 403 / 507 | 530 / 567 / 600 |
+
+Actuators cancel the restrained thermal expansion completely; the strength loss of the heated zone sets the limit. Controlled survivors keep 0.83 of the intact load factor with no failed member besides the removed one.
+
+<p align="center"><img src="figures/panels/figMH_c.png" width="88%" alt="Fraction of cases surviving against fire temperature"></p>
+
+
+**Six structures and nine parameters.** `src/mh_cases.py` adds a crossed-diagonal Pratt bridge (61 members), a double-layer space grid roof (288) and a braced frame (78); `src/mh_param.py` varies the fire zone radius, stroke, response time, heating increments, target utilisation, load ratio in the fire, slenderness, fraction of actuated members and sensor noise. On the roof an uncontrolled impact collapses 10 of 12 cases and only controllers listening two joints away arrest every cascade. The load ratio, the density of actuators, the response time and sensor noise govern the benefit; at load ratios of 0.5 to 0.7 uncontrolled trusses survive hotter fires but lose 4 to 25 members, two-hop controlled ones none.
+
+<p align="center"><img src="figures/panels/figMH_h.png" width="80%" alt="Further structures"> <img src="figures/panels/figMH_g.png" width="80%" alt="Parametric study"></p>
+
 ## Repository
 ```
 src/model.py            truss model, sensitivities, hop masks, local control law
@@ -82,6 +101,8 @@ src/run_all_helpers.py  member sizing and LP optimum
 src/minimax*.py         brain-level reweighting (p = 2, 4, 8, 16)
 src/generalise.py       other load cases on T2
 src/hop_sweep.py        communication radius 0 to 5
+src/multihazard.py      impact -> fire -> cooling with cascading rupture and buckling (EN 1993-1-2)
+src/mh_*.py             ideal bound, parametric study (mh_param), further structures (mh_cases), summaries, tables, figures
 src/*figures*.py        every figure panel of the paper -> figures/panels/
 src/make_tables.py      LaTeX table bodies -> tex/
 data/                   all computed results (JSON)
@@ -94,12 +115,15 @@ The same model runs in the browser at **https://nitipong.com/fly-to-structures**
 
 ## Citation
 ```bibtex
-@unpublished{praphaphankul2026fly,
+@unpublished{praphaphankul2026local,
   author = {Praphaphankul, Nitipong and Khosakitchalert, Chavanont},
-  title  = {Neighbour-coupled local control for damage-adaptive truss structures inspired by the fly brain and insect leg coordination},
-  note   = {Manuscript in preparation},
-  year   = {2026},
-  url    = {https://github.com/cnnitipong/fly-to-structures}
+  title  = {Neighbour-coupled local control of damage-adaptive trusses inspired by fly leg coordination},
+  note   = {Submitted to Structures}, year = {2026}
+}
+@unpublished{praphaphankul2026hazard,
+  author = {Praphaphankul, Nitipong and Khosakitchalert, Chavanont},
+  title  = {Fly-inspired neighbour-coupled actuation arrests cascading failure of adaptive trusses under sequential impact and fire},
+  note   = {Submitted to Engineering Structures}, year = {2026}
 }
 ```
 
