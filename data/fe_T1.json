@@ -103,28 +103,6 @@
    }
   }
  },
- "53_none": {
-  "case": 1,
-  "e0": 53,
-  "ctrl": "none",
-  "t_start": 20,
-  "t_fe": 150,
-  "nf_fe": 0,
-  "runs": {
-   "150": {
-    "collapse": false,
-    "stage": null,
-    "failed": 0,
-    "peak": 1.052
-   },
-   "200": {
-    "collapse": true,
-    "stage": "fire",
-    "failed": 0,
-    "peak": 1.052
-   }
-  }
- },
  "79_2hop": {
   "case": 2,
   "e0": 79,
@@ -259,58 +237,6 @@
    }
   }
  },
- "73_none": {
-  "case": 3,
-  "e0": 73,
-  "ctrl": "none",
-  "t_start": 150,
-  "t_fe": 400,
-  "nf_fe": 1,
-  "runs": {
-   "150": {
-    "collapse": false,
-    "stage": null,
-    "failed": 0,
-    "peak": 1.054
-   },
-   "200": {
-    "collapse": false,
-    "stage": null,
-    "failed": 0,
-    "peak": 1.054
-   },
-   "250": {
-    "collapse": false,
-    "stage": null,
-    "failed": 1,
-    "peak": 1.058
-   },
-   "300": {
-    "collapse": false,
-    "stage": null,
-    "failed": 1,
-    "peak": 1.065
-   },
-   "350": {
-    "collapse": false,
-    "stage": null,
-    "failed": 1,
-    "peak": 1.069
-   },
-   "400": {
-    "collapse": false,
-    "stage": null,
-    "failed": 1,
-    "peak": 1.07
-   },
-   "450": {
-    "collapse": true,
-    "stage": "fire",
-    "failed": 0,
-    "peak": 1.07
-   }
-  }
- },
  "50_2hop": {
   "case": 4,
   "e0": 50,
@@ -373,6 +299,74 @@
    }
   }
  },
+ "53_none": {
+  "case": 1,
+  "e0": 53,
+  "ctrl": "none",
+  "t_start": 20,
+  "t_fe": 20,
+  "nf_fe": null,
+  "runs": {
+   "150": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 1.05
+   }
+  }
+ },
+ "73_none": {
+  "case": 3,
+  "e0": 73,
+  "ctrl": "none",
+  "t_start": 150,
+  "t_fe": 400,
+  "nf_fe": 1,
+  "runs": {
+   "150": {
+    "collapse": false,
+    "stage": null,
+    "failed": 0,
+    "peak": 1.06
+   },
+   "200": {
+    "collapse": false,
+    "stage": null,
+    "failed": 0,
+    "peak": 1.06
+   },
+   "250": {
+    "collapse": false,
+    "stage": null,
+    "failed": 1,
+    "peak": 1.059
+   },
+   "300": {
+    "collapse": false,
+    "stage": null,
+    "failed": 1,
+    "peak": 1.065
+   },
+   "350": {
+    "collapse": false,
+    "stage": null,
+    "failed": 1,
+    "peak": 1.069
+   },
+   "400": {
+    "collapse": false,
+    "stage": null,
+    "failed": 1,
+    "peak": 1.07
+   },
+   "450": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 1.07
+   }
+  }
+ },
  "50_none": {
   "case": 4,
   "e0": 50,
@@ -385,31 +379,31 @@
     "collapse": false,
     "stage": null,
     "failed": 0,
-    "peak": 1.053
+    "peak": 1.056
    },
    "200": {
     "collapse": false,
     "stage": null,
     "failed": 0,
-    "peak": 1.053
+    "peak": 1.057
    },
    "250": {
     "collapse": false,
     "stage": null,
     "failed": 0,
-    "peak": 1.05
+    "peak": 1.055
    },
    "300": {
     "collapse": false,
     "stage": null,
     "failed": 1,
-    "peak": 1.053
+    "peak": 1.057
    },
    "350": {
     "collapse": true,
     "stage": "cooling",
     "failed": 1,
-    "peak": 1.046
+    "peak": 1.053
    }
   }
  }

@@ -55,6 +55,22 @@
    }
   }
  },
+ "50_none": {
+  "case": 1,
+  "e0": 50,
+  "ctrl": "none",
+  "t_start": 20,
+  "t_fe": 20,
+  "nf_fe": null,
+  "runs": {
+   "150": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 1.059
+   }
+  }
+ },
  "67_2hop": {
   "case": 2,
   "e0": 67,
@@ -120,22 +136,6 @@
     "stage": "fire",
     "failed": 0,
     "peak": 1.004
-   }
-  }
- },
- "50_none": {
-  "case": 1,
-  "e0": 50,
-  "ctrl": "none",
-  "t_start": 20,
-  "t_fe": 20,
-  "nf_fe": null,
-  "runs": {
-   "150": {
-    "collapse": true,
-    "stage": "fire",
-    "failed": 0,
-    "peak": 1.059
    }
   }
  },

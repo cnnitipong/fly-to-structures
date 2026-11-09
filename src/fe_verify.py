@@ -206,14 +206,17 @@ def run(name,T,A,e0,zone,pol,thmax,win=120,dTsub=5.0,nrem=40,seed=1,log=False,sn
         failed,umax,f,rup=fe.state()
         snaps[tag]=dict(geo=geo,f=f.tolist(),buckled=[int(e) for e in fe.buckled()],removed=sorted(int(e) for e in fe.rup),temp=float(fe.temp),
                         umax=float(umax),u0=float(fe.u0 or 0),delta=fe.delta.tolist(),X=fe.X.tolist())
-    def fail(stage): grab('final'); out.update(collapse=True,stage=stage); return out
+    def fail(stage):
+        if snaps is not None and 'last' in snaps: snaps['final']=snaps['last']   # last converged increment before collapse
+        out.update(collapse=True,stage=stage); return out
     for k in range(10):
         if not fe.adv(TRAMP/10): return fail('load')                       # intact truss under its load
     fe.u0=max(np.abs(ops.nodeDisp(n+1)).max() for n in range(T.N))
+    grab('last')
     for k in range(nrem):                                           # member removal, the controller acting throughout
-        if not fe.adv(TREM/nrem-TWIN/2) or not act(3*win//nrem): return fail('impact')
-    if not fe.adv(1.0) or check('impact'): return fail('impact') if not out['collapse'] else (grab('final') or out)
-    grab('impact')
+        if not fe.adv(TREM/nrem-(TWIN/2 if pol is not None else 0.0)) or not act(3*win//nrem): return fail('impact')   # same pseudo-time with and without control
+    if not fe.adv(1.0) or check('impact'): return fail('impact')
+    grab('impact'); grab('last')
     if impact_only: return out
     hist=list(np.linspace(20,thmax,9)[1:])+list(np.linspace(thmax,20,9)[1:]); th_old=20.0
     for inc,th in enumerate(hist):
@@ -222,8 +225,9 @@ def run(name,T,A,e0,zone,pol,thmax,win=120,dTsub=5.0,nrem=40,seed=1,log=False,sn
             t_=th_old+(th-th_old)*k/ns; fe.set_temp(t_); temp[list(fe.zone)]=t_
             if not fe.adv(TWIN/2) or not act(max(1,win//ns)): return fail(st)
         th_old=th
-        if check(st): grab('final'); return out
+        if check(st): return fail(st)
         if inc==7: grab('hot')
+        grab('last')
         if log: print(name,e0,thmax,inc,round(th),out,flush=True)
     grab('final'); return out
 def pols(T): return {'none':None,'self':(hop_mask(T.NB,0),2),'2hop':(hop_mask(T.NB,2),2)}

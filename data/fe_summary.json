@@ -2,11 +2,11 @@
  "T1_none": {
   "n": 5,
   "lin": 72.0,
-  "fe": 178.0,
-  "within50": 2,
+  "fe": 152.0,
+  "within50": 3,
   "fe_failed": [
    null,
-   0,
+   null,
    null,
    1,
    1
@@ -74,8 +74,8 @@
  "F1_none": {
   "n": 9,
   "lin": 20.0,
-  "fe": 34.44444444444444,
-  "within50": 8,
+  "fe": 20.0,
+  "within50": 9,
   "fe_failed": [
    null,
    null,
@@ -83,7 +83,7 @@
    null,
    null,
    null,
-   0,
+   null,
    null,
    null
   ]
