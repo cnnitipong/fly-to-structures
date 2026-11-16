@@ -65,7 +65,7 @@ ax.set_xlim(20,750); ax.set_ylim(0,1.1); ax.set_xlabel('member temperature (°C)
 label(ax,'d',0.0,1.02)
 save(fig,'figMH_j',P)
 # ---- (b) EN 1993-1-2 factors and the compressive capacity used (FE-calibrated)
-t=np.linspace(20,800,300); fig,ax=plt.subplots(figsize=(3.6,2.6))
+t=np.linspace(20,800,300); fig,ax=plt.subplots(figsize=(2.9,2.2))   # drawn at its printed size (half the text width)
 FEC=json.load(open(root/'data/fe_capacity.json'))['0.5']; tf=np.array([float(k) for k in FEC]); vf=np.array(list(FEC.values()))/FEC['20']
 ax.plot(t,mh.ky(t),color=INK,lw=1.4,label='$k_y$'); ax.plot(t,mh.kE(t),color=MUTED,lw=1.2,ls='--',label='$k_E$')
 ax.plot(t,mh.kc_en(t),color=MUTED,lw=1.0,ls=(0,(1,1.5)),label='$k_y\\chi_{fi}(\\theta)/\\chi_{fi}(20)$')
@@ -73,7 +73,7 @@ ax.plot(t,mh.kc(t),color=PINK,lw=1.6,label='$k_c$, used'); ax.plot(tf,vf,'o',ms=
 ax.set_xlabel('steel temperature (°C)'); ax.set_ylabel('reduction factor'); ax.set_ylim(0,1.12); ax.set_xlim(20,800)
 a2=ax.twinx(); a2.spines['right'].set_visible(True); a2.grid(False); a2.plot(t,mh.eth(t),color=INK,lw=1,ls=':'); a2.set_ylabel('thermal strain / $\\varepsilon_y$'); a2.set_ylim(0,7.5)
 a2.axhline(5,color=PINK,lw=0.7,ls=(0,(1,2))); a2.text(40,5.15,'actuator stroke',fontsize=6.6,color=PINK,ha='left'); a2.text(700,3.75,'$\\varepsilon_{th}$',fontsize=8)
-ax.legend(loc='upper center',fontsize=6.2,handlelength=1.8,bbox_to_anchor=(0.5,-0.25),ncol=3,columnspacing=0.8)
+ax.legend(loc='upper center',fontsize=6.8,handlelength=1.8,bbox_to_anchor=(0.5,-0.24),ncol=2,columnspacing=0.8)
 save(fig,'figMH_b',P)
 # ---- (c) survival
 fig,axs=plt.subplots(1,3,figsize=(6.8,2.3),sharey=True)

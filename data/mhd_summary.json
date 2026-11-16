@@ -1,0 +1,218 @@
+{
+ "per_system": {
+  "none": {
+   "T1": 72,
+   "T2": 20,
+   "T3": 20,
+   "R1": 20,
+   "F1": 20
+  },
+  "2hop": {
+   "T1": 350,
+   "T2": 395,
+   "T3": 393,
+   "R1": 251,
+   "F1": 174
+  },
+  "reset_blind": {
+   "T1": 72,
+   "T2": 20,
+   "T3": 57,
+   "R1": 20,
+   "F1": 20
+  },
+  "lock_blind": {
+   "T1": 98,
+   "T2": 157,
+   "T3": 97,
+   "R1": 31,
+   "F1": 20
+  },
+  "lock_sense": {
+   "T1": 274,
+   "T2": 320,
+   "T3": 224,
+   "R1": 121,
+   "F1": 89
+  },
+  "lock_blind_t200": {
+   "T1": 190,
+   "T2": 212,
+   "T3": 221,
+   "R1": 155,
+   "F1": 163
+  },
+  "lock_sense_t200": {
+   "T1": 310,
+   "T2": 328,
+   "T3": 286,
+   "R1": 176,
+   "F1": 169
+  },
+  "lock_blind_t300": {
+   "T1": 270,
+   "T2": 262,
+   "T3": 293,
+   "R1": 218,
+   "F1": 174
+  },
+  "lock_sense_t300": {
+   "T1": 300,
+   "T2": 328,
+   "T3": 321,
+   "R1": 218,
+   "F1": 174
+  },
+  "lock_sense_central": {
+   "T1": 310,
+   "T2": 320,
+   "T3": 239,
+   "R1": 195,
+   "F1": 109
+  }
+ },
+ "all": {
+  "none": {
+   "mean": 27,
+   "n": 39
+  },
+  "2hop": {
+   "mean": 294,
+   "n": 39
+  },
+  "reset_blind": {
+   "mean": 33,
+   "n": 39
+  },
+  "lock_blind": {
+   "mean": 68,
+   "n": 39
+  },
+  "lock_sense": {
+   "mean": 182,
+   "n": 39
+  },
+  "lock_blind_t200": {
+   "mean": 182,
+   "n": 39
+  },
+  "lock_sense_t200": {
+   "mean": 235,
+   "n": 39
+  },
+  "lock_blind_t300": {
+   "mean": 235,
+   "n": 39
+  },
+  "lock_sense_t300": {
+   "mean": 254,
+   "n": 39
+  },
+  "lock_sense_central": {
+   "mean": 217,
+   "n": 39
+  }
+ },
+ "paired": {
+  "lock_blind-none": {
+   "higher": 9,
+   "same": 30,
+   "lower": 0,
+   "mean": 42,
+   "ci": [
+    18,
+    67
+   ]
+  },
+  "lock_sense-none": {
+   "higher": 26,
+   "same": 13,
+   "lower": 0,
+   "mean": 156,
+   "ci": [
+    115,
+    196
+   ]
+  },
+  "lock_sense-lock_blind": {
+   "higher": 25,
+   "same": 13,
+   "lower": 1,
+   "mean": 114,
+   "ci": [
+    81,
+    150
+   ]
+  },
+  "2hop-lock_sense": {
+   "higher": 32,
+   "same": 7,
+   "lower": 0,
+   "mean": 111,
+   "ci": [
+    84,
+    141
+   ]
+  },
+  "lock_blind_t200-none": {
+   "higher": 34,
+   "same": 5,
+   "lower": 0,
+   "mean": 155,
+   "ci": [
+    132,
+    177
+   ]
+  },
+  "lock_sense_t200-none": {
+   "higher": 34,
+   "same": 5,
+   "lower": 0,
+   "mean": 208,
+   "ci": [
+    173,
+    243
+   ]
+  },
+  "lock_blind_t300-none": {
+   "higher": 34,
+   "same": 5,
+   "lower": 0,
+   "mean": 208,
+   "ci": [
+    177,
+    237
+   ]
+  },
+  "lock_sense_t300-none": {
+   "higher": 34,
+   "same": 5,
+   "lower": 0,
+   "mean": 227,
+   "ci": [
+    190,
+    263
+   ]
+  },
+  "lock_sense_central-lock_sense": {
+   "higher": 14,
+   "same": 24,
+   "lower": 1,
+   "mean": 35,
+   "ci": [
+    18,
+    53
+   ]
+  },
+  "lock_blind-reset_blind": {
+   "higher": 9,
+   "same": 30,
+   "lower": 0,
+   "mean": 35,
+   "ci": [
+    15,
+    58
+   ]
+  }
+ }
+}

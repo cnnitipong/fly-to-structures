@@ -2,6 +2,10 @@
 import numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
 INK='#141414'; PINK='#DE5C8E'; PINK_L='#F6D3E1'; MUTED='#6b6b6b'; LIGHT='#c8c8c6'; GRID='#ececea'; MID='#555555'
+import os as _os; from matplotlib import font_manager as _fm
+for _f in ('Inter-Regular.ttf','Inter-SemiBold.ttf'):   # register the bundled Inter so the figures do not depend on system fonts
+    _p=_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'fonts',_f)
+    if _os.path.exists(_p): _fm.fontManager.addfont(_p)
 plt.rcParams.update({'font.family':'Inter','font.size':8.5,'axes.labelsize':8.5,'xtick.labelsize':7.5,'ytick.labelsize':7.5,'legend.fontsize':7.5,
     'mathtext.fontset':'dejavusans','axes.edgecolor':'#9a9a98','axes.linewidth':0.7,'axes.labelcolor':INK,'xtick.color':MUTED,'ytick.color':MUTED,
     'text.color':INK,'axes.spines.top':False,'axes.spines.right':False,'axes.grid':True,'grid.color':GRID,'grid.linewidth':0.6,

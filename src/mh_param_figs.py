@@ -124,7 +124,7 @@ for n in ['B1','R1','F1']:
     cs=S[n]['cases']; nt=len(cs); fire=[c for c in cs if 'tcr' in c]
     imp=lambda k: (100*np.mean([c['impact'][k]['collapse'] for c in cs]), np.mean([c['impact'][k]['failed'] for c in cs]))
     ctrl_col=100*np.mean([c['impact']['2hop']['collapse'] for c in cs]); idl=[c['ideal_tcr'] for c in fire if c.get('ideal_tcr') is not None]
-    t=lambda k: np.mean([c['tcr'][k][0] for c in fire])
+    t=lambda k: f"{np.mean([c['tcr'][k][0] for c in fire]):.0f}" if fire else '--'   # no fire case (B1): dash, not nan
     ids=f"{np.mean(idl):.0f}" if idl else '--'
-    rows.append(f"{lab[n]} & {S[n]['M']} & {nt}/{len(fire)} & {imp('none')[1]:.1f} & {imp('none')[0]:.0f} & {imp('self')[0]:.0f} & {ctrl_col:.0f} & "+' & '.join(f"{t(k):.0f}" for k in ['none','self','2hop','central','2hop_brain'])+f" & {ids} \\\\")
+    rows.append(f"{lab[n]} & {S[n]['M']} & {nt}/{len(fire)} & {imp('none')[1]:.1f} & {imp('none')[0]:.0f} & {imp('self')[0]:.0f} & {ctrl_col:.0f} & "+' & '.join(t(k) for k in ['none','self','2hop','central','2hop_brain'])+f" & {ids} \\\\")
 open(root/'tex_es/table_cases.tex','w').write('\n'.join(rows)+'\n\\bottomrule\n'); print(open(root/'tex_es/table_cases.tex').read())
