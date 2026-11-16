@@ -30,14 +30,16 @@ for i,k in enumerate(show):
     xs=x+(i-1.5)*w; c=COL[k]
     ax.bar(xs,out[k]['res'],w*0.92,color=to_rgba(c,0.28),ec=c,lw=0.7)
     ax.bar(xs,out[k]['free'],w*0.92,color=c,ec=c,lw=0.7,label=LABS[k])
-ax.set_xticks(x); ax.set_xticklabels([n if not (n=='B1') else 'B1\n(collapse\nat impact)' for n in names]); ax.set_ylabel('mean time (min)'); ax.grid(axis='x',visible=False); ax.set_ylim(0,250)
+ax.set_xticks(x); ax.set_xticklabels(names)
+if 'B1' in names: ax.text(names.index('B1'),6,'collapses\nat impact',ha='center',va='bottom',fontsize=5.8,color=MUTED)
+ax.set_ylabel('mean time (min)'); ax.grid(axis='x',visible=False); ax.set_ylim(0,250)
 iT3=names.index('T3') if 'T3' in names else None
 if iT3 is not None:
     ncap=sum(q[3] is None for q in D['T3']['prot_0.6']['2hop']); ax.text(iT3+0.1,max(out['2hop']['res'][iT3],out['central']['res'][iT3])+6,f'{ncap} of {len(D["T3"]["prot_0.6"]["2hop"])} cases\nreach 240 min',ha='center',va='bottom',fontsize=5.8,color=MUTED)
 from matplotlib.patches import Patch
 h,l=ax.get_legend_handles_labels()
 h+=[Patch(fc=to_rgba(INK,0.28),ec=INK,lw=0.7),Patch(fc=INK,ec=INK)]; l+=['pale: fire resistance','solid: damage-free']
-ax.legend(h,l,fontsize=6.2,ncol=3,loc='upper center',bbox_to_anchor=(0.5,-0.15),columnspacing=0.8,handlelength=1.2); label(ax,'b',-0.15,1.03)
+ax.legend(h,l,fontsize=6.2,ncol=3,loc='upper center',bbox_to_anchor=(0.5,-0.13),columnspacing=1.0,handlelength=1.2); label(ax,'b',-0.15,1.03)
 # (c) paired comparison of two-hop control with each alternative, all cases of all structures, protected 0.6
 ax=fig.add_subplot(gs[1,:]); alts=['none','self','central','2hop_brain','lp']; rows=[]
 for metric,idx in (('fire resistance',0),('damage-free resistance',2)):

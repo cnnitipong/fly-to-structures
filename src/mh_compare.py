@@ -48,8 +48,22 @@ class ADMM:
             z=np.where(cnt>0,num/np.maximum(cnt,1),0.); z=np.clip(z,-dm-dc,dm-dc); t=tt/M
             for j in range(M): n=s.N[j]; s.u[j]+=s.x[j]-np.r_[z[n],t]
         return dc+z
-def simulate3(T,FS,A0,e0,zone,thmax,u0,kind,P,NB2=None,mask=None,R=50,alpha=1.0,eta=1.0,zoneloss=False,NB1=None,NB3=None):
+def simulate3(T,FS,A0,e0,zone,thmax,u0,kind,P,NB2=None,mask=None,R=50,alpha=1.0,eta=1.0,zoneloss=False,NB1=None,NB3=None,
+              lock=False,zsense=False,tdev=None,smodel='exact'):
+    """zoneloss: the heated members lose their devices once the fire starts (or, with tdev, once the zone exceeds tdev).
+    lock=False: a lost actuator returns to zero; lock=True: it stays locked at the elongation it had when it was lost.
+    zsense=False: the lost members send no signal; zsense=True: their forces stay known (thermocouples and the model, or
+    equilibrium from the cool neighbours), so the cool members can still act on the overload of the heated ones.
+    smodel: the sensitivity matrix the members use in Eq. (2): 'exact' (damaged, heated, current), 'impact' (updated once for
+    the lost member, at 20 C, never for heating or later failures) or 'intact' (never updated). The truss itself always
+    responds with the exact matrix."""
     A=A0*alpha; M=T.M; alive=np.ones(M,bool); alive[e0]=False; temp=np.full(M,20.); dc=np.zeros(M); dm0=P['stroke']*T.L; fail=[]; collapse=False; fire_on=False
+    dlock=None; Smod={}
+    def S_model(S):
+        if smodel=='exact': return S
+        if smodel not in Smod:
+            k=A/T.L*(np.where(np.arange(M)==e0,1e-3,1.0) if smodel=='impact' else 1.0); Smod[smodel]=FS.solve(k,np.zeros(M),lam=P['load'])[2]
+        return Smod[smodel]
     win=P['win']; target=P['target']; adm=ADMM(NB2,M) if kind=='admm' else None
     def steel(t): return 20+eta*(t-20)
     def state(res=1e-3):
@@ -64,11 +78,24 @@ def simulate3(T,FS,A0,e0,zone,thmax,u0,kind,P,NB2=None,mask=None,R=50,alpha=1.0,
             if x[j]<=1.0: return
             alive[j]=False; fail.append(j)
     def control(steps):
-        nonlocal dc
+        nonlocal dc,dlock
         if collapse or kind in ('none','passive'): return
         if kind=='lp_lost' and fire_on: return
         f,u,S,fL,fa,r,fat,fac=state(); dead=~alive.copy()
-        if zoneloss and fire_on: dead[zone]=True            # heated members lose sensor and actuator
+        lost=zoneloss and fire_on and (tdev is None or temp[zone].max()>tdev)
+        if lost and (lock or zsense):
+            if dlock is None: dlock=dc.copy()
+            nodev=np.zeros(M,bool); nodev[zone]=True; nodev&=alive
+            if not zsense: dead[zone]=True                   # heated members lose their sensors too
+            lo=np.where(dead,0.,-dm0); hi=np.where(dead,0.,dm0)
+            if lock: lo=np.where(nodev,dlock,lo); hi=np.where(nodev,dlock,hi)
+            else: lo=np.where(nodev,0.,lo); hi=np.where(nodev,0.,hi)
+            sig=alive&~dead; Sm=S_model(S)*mask*sig[:,None]; den=((Sm/fa[:,None])**2).sum(0)+1e-12; d0=dc.copy(); dc=np.clip(dc,lo,hi)
+            for _ in range(steps):
+                ff=f+S@(dc-d0); fa2=np.where(ff>=0,fat,fac); rr=np.where(sig,np.abs(ff)/fa2,0.); ov=np.maximum(0,rr-target)
+                g=((ov*np.sign(ff)/fa2)[:,None]*Sm).sum(0); dc=np.clip(dc-0.2*g/den,lo,hi)
+            return
+        if lost: dead[zone]=True                             # heated members lose sensor and actuator
         dm=np.where(~dead,dm0,0.)
         if kind in ('lp','lp_lost'):
             dc=np.clip(central_lp(f,S,fat,fac,alive&~dead,dm,dc),-dm,dm); return
@@ -84,7 +111,7 @@ def simulate3(T,FS,A0,e0,zone,thmax,u0,kind,P,NB2=None,mask=None,R=50,alpha=1.0,
         if kind=='admm':
             dc=np.clip(adm.run(f,S,fa,alive&~dead,dm,dc,max(1,steps//R)),-dm,dm); return   # R = steps per message round
         # gradient law (mask, p=2)
-        sig=alive&~dead; Sm=S*mask*sig[:,None]; den=((Sm/fa[:,None])**2).sum(0)+1e-12; d0=dc.copy()
+        sig=alive&~dead; Sm=S_model(S)*mask*sig[:,None]; den=((Sm/fa[:,None])**2).sum(0)+1e-12; d0=dc.copy()
         for _ in range(steps):
             ff=f+S@(dc-d0); fa2=np.where(ff>=0,fat,fac); rr=np.where(sig,np.abs(ff)/fa2,0.); ov=np.maximum(0,rr-target)
             g=((ov*np.sign(ff)/fa2)[:,None]*Sm).sum(0); dc=np.clip(dc-0.2*g/den,-dm,dm)
