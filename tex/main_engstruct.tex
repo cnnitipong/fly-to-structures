@@ -243,12 +243,12 @@ On the bridge both models agree: all 36 impact runs collapse. Of the 51 critical
 \end{figure}
 
 \subsubsection{Deformed shapes and post-buckling}
-Fig.~\ref{fig:fe2} shows the T2 case of Fig.~\ref{fig:mhmap} in OpenSees. Each panel is a converged equilibrium. Without control the members around the lost one are already near their capacity, and the truss collapses in the second increment of a 400\dC fire (a, last converged state at 68\dC). Self-only control survives 400\dC but collapses at 500\dC, one increment after a member next to the lost one buckles (b, 440\dC). Two-hop control survives 500\dC and the cooling with three buckled members in the heated zone that keep part of their load (c). Buckled members that keep load and yielding tension members that harden soften the cascade for every strategy, most for the weaker ones, while continuous failure checks forgive no transient peak. Control therefore arrests the cascade in both models, and at the OpenSees critical temperature the controlled trusses have at most three failed members.
+Fig.~\ref{fig:fe2} shows the T2 case of Fig.~\ref{fig:mhmap} in OpenSees. Each panel is a converged equilibrium. Without control the members around the lost one are already near their capacity, and the truss collapses in the second increment of a 400\dC fire (a, last converged state at 68\dC). Self-only control survives 400\dC but collapses at 500\dC, one increment after a member next to the lost one buckles (b, 440\dC). Two-hop control survives 500\dC and the cooling with three buckled members in the heated zone that keep part of their load (c). Control therefore arrests the cascade in both models, and at the OpenSees critical temperature the controlled trusses have at most three failed members.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{figFE2}
-\caption{Deformed OpenSees model of T2 with member 103 lost, last converged states: (a) 400\dC fire, at 68\dC; (b) 500\dC fire, at 440\dC, one member buckled; (c) 500\dC fire and cooling, three members buckled.}
+\includegraphics[width=0.95\linewidth]{figFE2}
+\caption{OpenSees results for T2 after the loss of member 103 (corotational fibre beam-column elements, Steel01Thermal): utilisation $|N|/N_{Rd}$, with $N_{Rd}$ the buckling or rupture resistance at temperature; deformation to true scale, bows of buckled members magnified 2.5 times; last converged load step. (a) No control, 400\dC fire: converged to 68\dC, then collapse. (b) Self-only control, 500\dC fire: converged to 440\dC with one member buckled, then collapse. (c) Two-hop control, 500\dC fire and cooling: converged throughout, three members buckled.}
 \label{fig:fe2}
 \end{figure}
 
