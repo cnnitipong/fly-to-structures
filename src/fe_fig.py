@@ -5,20 +5,8 @@ from pathlib import Path
 from matplotlib.lines import Line2D
 root=Path(__file__).resolve().parent.parent; P=root/'figures/panels'
 M=json.load(open(root/'data/fe_member.json'))
-def _lin(n):
-    if n in ('T1','T2','T3'):
-        d=json.load(open(root/f'data/mhp_{n}.json')); d=d.get('base',d.get('radius=1.5')); return {k:[x[0] for x in v] for k,v in d.items()}
-    cs=[c for c in json.load(open(root/f'data/mhc_{n}.json'))['cases'] if 'tcr' in c]; return {k:[c['tcr'][k][0] for c in cs] for k in cs[0]['tcr']}
-FE={}
-for n in ['T1','T2','F1']:
-    D={}
-    for suf in ('','_a','_b','_n'):
-        p=root/f'data/fe_{n}{suf}.json'
-        if p.exists(): D.update(json.load(open(p)))
-    if D:
-        L=_lin(n)
-        for v in D.values(): v['t_lin']=L[v['ctrl']][v['case']]
-        FE[n]=D
+import fe_load
+FE=fe_load.load()
 fig=plt.figure(figsize=(6.9,2.9)); gs=fig.add_gridspec(1,3,width_ratios=[1.05,1,1],wspace=0.42)
 # (a) one restrained member
 ax=fig.add_subplot(gs[0]); t,n=np.array(M['locked']).T; ax.plot(t,-n,color=INK,lw=1.4,label='actuator locked')
@@ -51,7 +39,7 @@ for i,k in enumerate(ks):
         ax.scatter([xx],[a_],s=26,marker=MKR[k],facecolors='white',edgecolors=COL[k],linewidths=1.0,zorder=3)
         ax.scatter([xx],[b_],s=26,marker=MKR[k],facecolors=COL[k],edgecolors=COL[k],linewidths=1.0,zorder=4)
 ax.set_xticks(x); ax.set_xticklabels([f"{n}\n({len({q['case'] for q in FE[n].values()})} cases)" for n in names],fontsize=7); ax.set_xlim(-0.5,len(names)-0.5)
-ax.set_ylabel('mean critical temperature (°C)'); ax.grid(axis='x',visible=False); ax.set_ylim(0,520)
+ax.set_ylabel('mean critical temperature (°C)'); ax.grid(axis='x',visible=False); ax.set_ylim(0,560)
 ax.legend(handles=[Line2D([],[],ls='',marker='o',mfc='white',mec=INK,label='linear model'),Line2D([],[],ls='',marker='o',mfc=INK,mec=INK,label='OpenSees')]+
           [Line2D([],[],ls='',marker=MKR[k],mfc=COL[k],mec=COL[k],label=STY[k]['lab']) for k in ks],fontsize=6.0,loc='upper center',bbox_to_anchor=(0.5,-0.2),ncol=3,handlelength=1.0,columnspacing=0.6)
 label(ax,'c',-0.2,1.03)

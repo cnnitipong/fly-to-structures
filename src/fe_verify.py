@@ -99,7 +99,8 @@ class FE:
         s.tp_gone=False
         s.tp=(s.tp or 10)+1; ops.pattern('Plain',s.tp,2)
         for e in s.zone:
-            if e in s.ele: ops.eleLoad('-ele',*s.ele[e],'-type','-beamThermal',float(th),-s.D[e]/2,float(th),s.D[e]/2)
+            if e in s.ele:   # uniform temperature over the section; the 3D element takes the gradient along y and z
+                g=[float(th),-s.D[e]/2,float(th),s.D[e]/2]; ops.eleLoad('-ele',*s.ele[e],'-type','-beamThermal',*(g+g if s.nd==3 else g))
         s.temp=th
     def setup(s,kind):
         ops.wipeAnalysis(); ops.system('UmfPack'); ops.numberer('RCM'); ops.constraints(*s.cons); ops.test('NormUnbalance',20.0 if s.nd==2 else TOL3,40 if s.nd==2 else 20)

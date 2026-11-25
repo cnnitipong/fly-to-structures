@@ -5,6 +5,8 @@ Variants of two-hop control on the recoverable cases of each system (uniform fir
   lock_sense   heated actuators locked, their forces still known (thermocouples + model / equilibrium of cool neighbours)
   *_t200/_t300 the same, but the devices survive until the zone exceeds 200 or 300 C
   lock_sense_central  as lock_sense with every cool member listening to every member
+  *_m85/_m75 a target utilisation of 0.85 or 0.75 for the heated members, whose forces are estimated
+  lock_sense_err10/20 as lock_sense with a fixed error of 10 or 20 percent (one standard deviation) in each estimated zone force
 Writes data/mhd_<name>.json; run: python src/mh_devloss.py T1"""
 import sys,json,pathlib,numpy as np
 here=pathlib.Path(__file__).resolve().parent; sys.path.insert(0,str(here)); root=here.parent
@@ -18,7 +20,12 @@ V={'none':dict(kind='none'),'2hop':dict(kind='grad'),
    'lock_sense_t200':dict(kind='grad',zoneloss=True,lock=True,zsense=True,tdev=200),
    'lock_blind_t300':dict(kind='grad',zoneloss=True,lock=True,tdev=300),
    'lock_sense_t300':dict(kind='grad',zoneloss=True,lock=True,zsense=True,tdev=300),
-   'lock_sense_central':dict(kind='grad',zoneloss=True,lock=True,zsense=True,central=True)}
+   'lock_sense_central':dict(kind='grad',zoneloss=True,lock=True,zsense=True,central=True),
+   'lock_sense_err10':dict(kind='grad',zoneloss=True,lock=True,zsense=True,zerr=0.10),
+   'lock_sense_err20':dict(kind='grad',zoneloss=True,lock=True,zsense=True,zerr=0.20),
+   'lock_sense_err10_m85':dict(kind='grad',zoneloss=True,lock=True,zsense=True,zerr=0.10,ztarget=0.85),
+   'lock_sense_err20_m75':dict(kind='grad',zoneloss=True,lock=True,zsense=True,zerr=0.20,ztarget=0.75),
+   'lock_sense_m85':dict(kind='grad',zoneloss=True,lock=True,zsense=True,ztarget=0.85)}
 if __name__=='__main__':
     name=sys.argv[1]
     if name in ('R1','F1'):

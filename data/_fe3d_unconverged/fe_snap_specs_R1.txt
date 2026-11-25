@@ -1,0 +1,2 @@
+R1c9_self_200:final:(a) Self-only, 200°C fire
+R1c9_2hop_200:final:(b) Two-hop, 200°C fire

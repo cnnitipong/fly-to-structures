@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,textcomp,xspace}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\graphicspath{{figures/panels/}}
+\newcommand{\dC}{\,\textdegree C\xspace}
+\renewcommand{\thetable}{S\arabic{table}}\renewcommand{\thefigure}{S\arabic{figure}}\renewcommand{\thesection}{S\arabic{section}}
+\title{Supplementary material\\[4pt]\large Fly-inspired neighbour-coupled actuation arrests cascading failure of adaptive trusses under sequential impact and fire}
+\author{Nitipong Praphaphankul, Chavanont Khosakitchalert}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Nonlinear verification of every fire case}\label{s:fe}
+The OpenSees model of Section~4.10 of the paper (corotational displacement-based fibre beam-column elements, Steel01Thermal, circular hollow sections, initial bow, post-buckling, removal of ruptured members) was run on every fire case of the planar systems: the trusses T1 and T2 and the frame F1. Each case is run with no control, self-only and two-hop control under the uniform fire with cooling. The critical temperature is searched from the linear value in steps of 50\dC on the grid of the paper. Table~\ref{tab:s_fe} lists every case and Fig.~\ref{fig:s_fe} compares the two models.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figFE}
+\caption{OpenSees against the linear model on every fire case: (a) one restrained member; (b) critical temperature case by case; (c) mean critical temperature per system.}\label{fig:s_fe}
+\end{figure}
+
+
+{\small\setlength{\tabcolsep}{4pt}
+\input{supp_table_fe}}
+
+\section{Layout of the actuators}\label{s:layout}
+With part of the members actuated, the layout was varied on T1 and T2 at the same number of actuators as the random layout of the parametric study (Table~\ref{tab:s_layout}): two further random layouts; the members within one joint of the twelve most loaded members of the intact truss, which are the candidate losses; and the members whose actuator has the largest influence $\sum_j |S_{jk}|/N_{Rd,j}$ on the intact truss. Each layout is fixed before the impact and used for every case.
+
+\input{supp_table_layout}
+
+\section{Estimated forces in the heated zone}\label{s:zone}
+When the devices of the heated members fail and lock, the cool members can still act on the overload of the heated members only if their forces are estimated, as from thermocouples and the model. In the linear model a buckled member is removed, so only the elastic force of a heated member before it buckles is estimated. Table~\ref{tab:s_zone} gives the effect of a fixed error in each estimate and of a lower target utilisation for the heated members.
+
+\input{supp_table_zone}
+
+\end{document}
