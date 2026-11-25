@@ -12,7 +12,8 @@ def paired(a,b):
     rng=np.random.default_rng(0); bs=[rng.choice(d,len(d)).mean() for _ in range(10000)]
     return dict(higher=int((d>0).sum()),same=int((d==0).sum()),lower=int((d<0).sum()),mean=round(float(d.mean())),ci=[round(float(np.percentile(bs,2.5))),round(float(np.percentile(bs,97.5)))])
 for a,b in [('lock_blind','none'),('lock_sense','none'),('lock_sense','lock_blind'),('2hop','lock_sense'),('lock_blind_t200','none'),
-            ('lock_sense_t200','none'),('lock_blind_t300','none'),('lock_sense_t300','none'),('lock_sense_central','lock_sense'),('lock_blind','reset_blind')]:
+            ('lock_sense_t200','none'),('lock_blind_t300','none'),('lock_sense_t300','none'),('lock_sense_central','lock_sense'),('lock_blind','reset_blind'),
+            ('lock_sense_err10','none'),('lock_sense_err20','none'),('lock_sense_err10_m85','none'),('lock_sense_err20_m75','none'),('lock_sense_err10_m85','lock_blind')]:
     out['paired'][f'{a}-{b}']=paired(a,b)
 json.dump(out,open(root/'data/mhd_summary.json','w'),indent=1)
 print('system means'); [print(f'{k:20s}',out['per_system'][k],'all',out['all'][k]) for k in keys]

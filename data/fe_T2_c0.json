@@ -1,0 +1,50 @@
+{
+ "33_2hop": {
+  "case": 0,
+  "e0": 33,
+  "ctrl": "2hop",
+  "t_start": 20,
+  "t_fe": 20,
+  "nf_fe": null,
+  "runs": {
+   "150": {
+    "collapse": true,
+    "stage": "impact",
+    "failed": 0,
+    "peak": 0.0
+   }
+  }
+ },
+ "33_self": {
+  "case": 0,
+  "e0": 33,
+  "ctrl": "self",
+  "t_start": 20,
+  "t_fe": 20,
+  "nf_fe": null,
+  "runs": {
+   "150": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 1.108
+   }
+  }
+ },
+ "33_none": {
+  "case": 0,
+  "e0": 33,
+  "ctrl": "none",
+  "t_start": 20,
+  "t_fe": 20,
+  "nf_fe": null,
+  "runs": {
+   "150": {
+    "collapse": true,
+    "stage": "impact",
+    "failed": 0,
+    "peak": 0.0
+   }
+  }
+ }
+}

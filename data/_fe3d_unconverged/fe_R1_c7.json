@@ -1,0 +1,68 @@
+{
+ "90_2hop": {
+  "case": 7,
+  "e0": 90,
+  "ctrl": "2hop",
+  "t_start": 300,
+  "t_fe": 20,
+  "nf_fe": null,
+  "runs": {
+   "300": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 0.968
+   },
+   "250": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 0.968
+   },
+   "200": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 0.968
+   },
+   "150": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 0.968
+   }
+  }
+ },
+ "90_self": {
+  "case": 7,
+  "e0": 90,
+  "ctrl": "self",
+  "t_start": 150,
+  "t_fe": 20,
+  "nf_fe": null,
+  "runs": {
+   "150": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 0.961
+   }
+  }
+ },
+ "90_none": {
+  "case": 7,
+  "e0": 90,
+  "ctrl": "none",
+  "t_start": 20,
+  "t_fe": 20,
+  "nf_fe": null,
+  "runs": {
+   "150": {
+    "collapse": true,
+    "stage": "fire",
+    "failed": 0,
+    "peak": 1.054
+   }
+  }
+ }
+}

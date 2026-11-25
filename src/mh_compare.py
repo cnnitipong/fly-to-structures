@@ -49,14 +49,17 @@ class ADMM:
             for j in range(M): n=s.N[j]; s.u[j]+=s.x[j]-np.r_[z[n],t]
         return dc+z
 def simulate3(T,FS,A0,e0,zone,thmax,u0,kind,P,NB2=None,mask=None,R=50,alpha=1.0,eta=1.0,zoneloss=False,NB1=None,NB3=None,
-              lock=False,zsense=False,tdev=None,smodel='exact'):
+              lock=False,zsense=False,tdev=None,smodel='exact',zerr=0.0,ztarget=None):
     """zoneloss: the heated members lose their devices once the fire starts (or, with tdev, once the zone exceeds tdev).
     lock=False: a lost actuator returns to zero; lock=True: it stays locked at the elongation it had when it was lost.
     zsense=False: the lost members send no signal; zsense=True: their forces stay known (thermocouples and the model, or
     equilibrium from the cool neighbours), so the cool members can still act on the overload of the heated ones.
     smodel: the sensitivity matrix the members use in Eq. (2): 'exact' (damaged, heated, current), 'impact' (updated once for
     the lost member, at 20 C, never for heating or later failures) or 'intact' (never updated). The truss itself always
-    responds with the exact matrix."""
+    responds with the exact matrix.
+    zerr: with zsense, the estimated force of each heated member is off by a fixed factor 1 + zerr*z, z ~ N(0,1) drawn once
+    per member and case (seeded by the lost member), as for an error of the thermocouples or of the model.
+    ztarget: with zsense, a lower target utilisation for the heated members, whose forces are estimated."""
     A=A0*alpha; M=T.M; alive=np.ones(M,bool); alive[e0]=False; temp=np.full(M,20.); dc=np.zeros(M); dm0=P['stroke']*T.L; fail=[]; collapse=False; fire_on=False
     dlock=None; Smod={}
     def S_model(S):
@@ -91,8 +94,12 @@ def simulate3(T,FS,A0,e0,zone,thmax,u0,kind,P,NB2=None,mask=None,R=50,alpha=1.0,
             if lock: lo=np.where(nodev,dlock,lo); hi=np.where(nodev,dlock,hi)
             else: lo=np.where(nodev,0.,lo); hi=np.where(nodev,0.,hi)
             sig=alive&~dead; Sm=S_model(S)*mask*sig[:,None]; den=((Sm/fa[:,None])**2).sum(0)+1e-12; d0=dc.copy(); dc=np.clip(dc,lo,hi)
+            ez=np.ones(M)
+            if zerr: ez[zone]=1+zerr*np.random.default_rng(int(e0)).standard_normal(len(zone))
+            tz=np.full(M,target)
+            if ztarget is not None: tz[zone]=ztarget
             for _ in range(steps):
-                ff=f+S@(dc-d0); fa2=np.where(ff>=0,fat,fac); rr=np.where(sig,np.abs(ff)/fa2,0.); ov=np.maximum(0,rr-target)
+                ff=(f+S@(dc-d0))*ez; fa2=np.where(ff>=0,fat,fac); rr=np.where(sig,np.abs(ff)/fa2,0.); ov=np.maximum(0,rr-tz)
                 g=((ov*np.sign(ff)/fa2)[:,None]*Sm).sum(0); dc=np.clip(dc-0.2*g/den,lo,hi)
             return
         if lost: dead[zone]=True                             # heated members lose sensor and actuator

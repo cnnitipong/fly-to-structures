@@ -1,19 +1,8 @@
-"""Numbers of the OpenSees verification quoted in the text (planar systems T1, T2, F1, B1)."""
+"""Numbers of the OpenSees verification quoted in the text (all systems)."""
 import json, numpy as np; from pathlib import Path
 root=Path(__file__).resolve().parent.parent
-def lin(n):
-    if n in ('T1','T2','T3'):
-        d=json.load(open(root/f'data/mhp_{n}.json')); d=d.get('base',d.get('radius=1.5')); return {k:[x[0] for x in v] for k,v in d.items()}
-    cs=[c for c in json.load(open(root/f'data/mhc_{n}.json'))['cases'] if 'tcr' in c]; return {k:[c['tcr'][k][0] for c in cs] for k in cs[0]['tcr']}
-FE={}
-for n in ['T1','T2','F1']:
-    D={}
-    for suf in ('','_a','_b','_n'):
-        p=root/f'data/fe_{n}{suf}.json'
-        if p.exists(): D.update(json.load(open(p)))
-    L=lin(n)
-    for v in D.values(): v['t_lin']=L[v['ctrl']][v['case']]
-    FE[n]=D
+import fe_load
+FE=fe_load.load()
 allv=[v for D in FE.values() for v in D.values()]
 d=np.array([v['t_fe']-v['t_lin'] for v in allv])
 print('comparisons',len(allv),'within 50',int((np.abs(d)<=50).sum()),'mean diff',round(d.mean(),1),'mean |diff|',round(np.abs(d).mean(),1))
