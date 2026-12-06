@@ -129,7 +129,7 @@ The same model runs in the browser at **https://nitipong.com/fly-to-structures**
   note   = {Submitted to Structures}, year = {2026}
 }
 @unpublished{praphaphankul2026hazard,
-  author = {Praphaphankul, Nitipong and Kupwiwat, Chi-tathon and Likhitruangsilp, Veerasak and Khosakitchalert, Chavanont},
+  author = {Praphaphankul, Nitipong and Kupwiwat, Chi-tathon and Khosakitchalert, Chavanont},
   title  = {Fly-inspired neighbour-coupled actuation arrests cascading failure of adaptive trusses under sequential impact and fire},
   note   = {To be submitted to Structures}, year = {2026}
 }
@@ -137,4 +137,4 @@ The same model runs in the browser at **https://nitipong.com/fly-to-structures**
 
 Built on NeuroMechFly v2 (Wang-Chen et al., *Nature Methods* 2024), the FlyWire connectome (Dorkenwald et al., *Nature* 2024), the male CNS connectome (Berg et al., *Cell* 2026) and Walknet (Cruse 1990; Schilling et al. 2013).
 
-MIT licence · Nitipong Praphaphankul ([ORCID](https://orcid.org/0000-0003-0301-2026)) and Chavanont Khosakitchalert ([ORCID](https://orcid.org/0000-0002-1115-7009), corresponding, Chavanont.K@chula.ac.th) · Architectural Intelligence Research Group, Faculty of Architecture, Chulalongkorn University
+MIT licence · Nitipong Praphaphankul ([ORCID](https://orcid.org/0000-0003-0301-2026)) and Chavanont Khosakitchalert ([ORCID](https://orcid.org/0000-0002-1115-7009), corresponding, Chavanont.K@chula.ac.th) · Architectural Intelligence (A.I.) Research Group, Chulalongkorn University; Department of Architecture, Faculty of Architecture, Chulalongkorn University
