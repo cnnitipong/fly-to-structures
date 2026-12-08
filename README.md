@@ -14,7 +14,7 @@
 <p align="center"><a href="https://nitipong.com/fly-to-structures">Interactive model</a> · <a href="#quick-start">Quick start</a> · <a href="#method">Method</a> · <a href="#results">Results</a> · <a href="#citation">Citation</a></p>
 
 ## Contents
-1. [Why](#why) 2. [Quick start](#quick-start) 3. [Method](#method) 4. [Results](#results) 5. [Multi-hazard](#multi-hazard-impact-fire-and-cooling) 6. [Repository](#repository) 7. [Web model](#web-model) 8. [Citation](#citation)
+1. [Why](#why) 2. [Quick start](#quick-start) 3. [Method](#method) 4. [Results](#results) 5. [Multi-hazard](#multi-hazard-impact-fire-and-cooling) 6. [Repository](#repository) 7. [Web model](#web-model) 8. [Credits](#credits)
 
 ## Why
 When a member of an adaptive truss fails, its neighbours are overloaded. Most adaptive structures recover with a central controller that holds a model of the whole structure. A fruit fly coordinates six legs without one: the brain sends a few descending signals and each leg reacts to signed signals from its neighbours. This repository transfers that organisation to a truss in which every member has a force sensor and a length actuator.
@@ -121,20 +121,7 @@ tests/                  pytest checks
 ## Web model
 The same model runs in the browser at **https://nitipong.com/fly-to-structures**: choose the truss, the damaged member, how far members listen and the brain exponent $p$, and watch the stress state recover. Its results match the Python code exactly (for example T2, member 33: 1-hop 1.099, 2-hop 1.063, centralised 1.061). See `docs/DEPLOY.md`.
 
-## Citation
-```bibtex
-@unpublished{praphaphankul2026local,
-  author = {Praphaphankul, Nitipong and Khosakitchalert, Chavanont},
-  title  = {Neighbour-coupled local control of damage-adaptive trusses inspired by fly leg coordination},
-  note   = {Submitted to Structures}, year = {2026}
-}
-@unpublished{praphaphankul2026hazard,
-  author = {Praphaphankul, Nitipong and Kupwiwat, Chi-tathon and Khosakitchalert, Chavanont},
-  title  = {Fly-inspired neighbour-coupled actuation arrests cascading failure of adaptive trusses under sequential impact and fire},
-  note   = {To be submitted to Structures}, year = {2026}
-}
-```
-
+## Credits
 Built on NeuroMechFly v2 (Wang-Chen et al., *Nature Methods* 2024), the FlyWire connectome (Dorkenwald et al., *Nature* 2024), the male CNS connectome (Berg et al., *Cell* 2026) and Walknet (Cruse 1990; Schilling et al. 2013).
 
 MIT licence · Nitipong Praphaphankul ([ORCID](https://orcid.org/0000-0003-0301-2026); Center of Digital Asset Management for Sustainable Development, Chulalongkorn University; Department of Architecture, Faculty of Architecture, Chulalongkorn University) and Chavanont Khosakitchalert ([ORCID](https://orcid.org/0000-0002-1115-7009), corresponding, Chavanont.K@chula.ac.th; Architectural Intelligence (A.I.) Research Group, Chulalongkorn University; Department of Architecture, Faculty of Architecture, Chulalongkorn University)
