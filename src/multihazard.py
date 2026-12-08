@@ -1,10 +1,6 @@
-"""Sequential multi-hazard study: impact (member loss) -> fire in the zone of the impact -> cooling, with cascading
-rupture of overloaded members, under each information structure (v9: FE-calibrated compressive capacity, EN 1993-1-2 Annex A rupture limit). Quasi-static, linear elastic between events.
-Fire: EN 1993-1-2 reduction factors k_y(theta), k_E(theta) and thermal elongation of carbon steel (S355, eps_y=355/210000),
-applied to all members whose midpoint lies within 1.5 bay lengths of the removed member (fire started by the impact).
-Rupture: a member still stressed above r_u = f_u/f_y = 470/355 times its (temperature-reduced) yield stress at the end of a
-control window ruptures (members between 1 and r_u yield but hold); failures are applied one at a time, worst first.
-Collapse: a mechanism forms (largest displacement > 100 x intact) or more than 15 percent of members have failed."""
+"""Impact, then fire in the zone of the impact, then cooling, with rupture and buckling one member at a time.
+EN 1993-1-2 factors for S355; quasi-static and linear between events. Collapse when a mechanism forms
+or more than 15 % of members have failed."""
 import sys, json, numpy as np; from pathlib import Path; from scipy.optimize import linprog
 from model import Truss, hop_mask; from run_all_helpers import size
 root=Path(__file__).resolve().parent.parent; R=json.load(open(root/'data/results.json'))

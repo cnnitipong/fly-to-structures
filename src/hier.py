@@ -1,7 +1,4 @@
-"""Hierarchical brain-VNC controller inspired by the whole-CNS connectome (brain + ventral nerve cord):
-local 'VNC' circuits (1-hop members) propose directions; a few 'descending neurons' (one per region of the truss)
-set the gain of their region from ascending force reports by a K-variable LP, the way descending neurons modulate
-leg circuits rather than command joints."""
+"""Hierarchical controller: 1-hop local circuits propose, one gain per region of the truss set by a small LP."""
 import json, numpy as np; from pathlib import Path; from scipy.optimize import linprog; from model import Truss, hop_mask, control
 root=Path(__file__).resolve().parent.parent; R=json.load(open(root/'data/results.json'))
 def regions(T,K):

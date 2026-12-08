@@ -1,8 +1,5 @@
-"""OpenSees results of the planar systems in the look of an FE post-processor (ANSYS Mechanical style): every element of the
-fibre beam-column mesh coloured by the utilisation |N|/N_Rd of its member in nine contour bands, FE nodes, undeformed
-wireframe, Max/Min flags, supports, triad and scale bar; one vertical legend with a header block. Vector output.
-Rows: systems; columns: no control, self-only, two-hop control.
-usage: python3 fe_fig_ansys.py  -> figures/panels/figFE2.pdf/png (rows from ROWS below)"""
+"""OpenSees results of T1, T2 and F1 drawn like an FE post-processor (utilisation contours).
+usage: python3 fe_fig_ansys.py  -> figures/panels/figFE2.pdf/png"""
 import json, numpy as np; from pathlib import Path
 import matplotlib as mpl; mpl.rcParams['font.family']='Arial'; mpl.rcParams['pdf.fonttype']=42
 import matplotlib.pyplot as plt

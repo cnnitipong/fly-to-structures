@@ -1,12 +1,7 @@
-"""Nonlinear verification of the sequential impact-fire-cooling analysis in OpenSees (OpenSeesPy 3.8).
-Each member is a chain of corotational fibre beam-columns (dispBeamColumnThermal, Steel01Thermal with the EN 1993-1-2
-reduction of strength and stiffness and the code thermal strain) with an in-plane bow of L/1000, pinned at the joints, plus a
-short cold elastic actuator segment whose free elongation is imposed through an initial strain (InitStrainMaterial).
-Planar and spatial trusses (ndm 2 or 3). A member that exceeds the tensile rupture limit is removed: its elements are deleted,
-its force is applied to the joints and ramped to zero, the controller acting meanwhile, as for the impact.
-Buckling, yielding and post-buckling load shedding therefore come out of the analysis instead of the capacity check.
-The controller is the same law as in the linear study: it reads the member forces from the FE model, predicts with the linear
-sensitivity matrix S of the damaged, heated truss, and writes its actuator elongations back to the FE model."""
+"""OpenSees version of the impact, fire and cooling analysis.
+Members are corotational fibre beam-columns (Steel01Thermal, bow L/1000) with a short actuator segment.
+A member that ruptures is removed and its force ramped to zero. The controller reads the FE forces and
+uses the linear S of the damaged, heated truss."""
 import sys, json, numpy as np; from pathlib import Path
 import openseespy.opensees as ops
 import multihazard as mh, mh_param as mp

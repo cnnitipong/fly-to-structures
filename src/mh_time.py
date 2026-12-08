@@ -1,7 +1,5 @@
-"""Time-domain fire analysis (revision): ISO 834 heating for a duration t_h, then linear cooling as in EN 1991-1-2 Annex A
-(Gamma = 1); steel temperatures from EN 1993-1-2 clause 4.2.5.1 (unprotected) or 4.2.5.2 (protected), with member-specific
-section factors of circular hollow sections (D/t = 20) at a physical scale of 3 m bays and 8000 mm2 for the largest member.
-Fire resistance = longest heating duration of the grid survived (impact, heating and full cooling), every shorter one survived."""
+"""ISO 834 heating then linear cooling (EN 1991-1-2 Annex A), steel temperature from EN 1993-1-2 4.2.5.
+Fire resistance = longest heating time survived through full cooling."""
 import sys, json, numpy as np; from pathlib import Path
 import multihazard as mh, mh_param as mp, mh_cases as C; from mh_compare import central_lp
 from model import hop_mask

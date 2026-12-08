@@ -1,10 +1,4 @@
-"""Targeted actuator placement against the random partial actuation of the parametric study (uniform fire, T1 and T2).
-One layout per structure, chosen before the impact, at the same number of actuators as the random layouts:
-  'loadpath'  members within one joint of the twelve most loaded members of the intact truss (the candidate losses),
-              topped up or trimmed by utilisation;
-  'sens'      members with the largest influence sum_j |S_jk| / N_Rd,j of their actuator on the intact truss;
-  'random_s'  further random layouts (seeds 2 and 3) to show the spread of the random case (seed 1 is in mhp_*.json).
-Writes data/mhpl_<name>.json."""
+"""Targeted actuator layouts (load path, sensitivity) against random partial actuation.  -> data/mhpl_<name>.json"""
 import sys, json, numpy as np; from pathlib import Path
 import mh_param as MP; import multihazard as mh
 root=Path(__file__).resolve().parent.parent

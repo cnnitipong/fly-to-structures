@@ -1,7 +1,5 @@
-"""Deformed OpenSees models of the spatial systems (T3, R1) for the Supplementary material (figFE3), in the style of
-fe_fig3d.py: members as tubes coloured by utilisation |N|/N_Rd, undeformed shape as a ghost, heated zone as a box,
-buckled members haloed, removed member black.
-usage: OUT=name python3 fe_fig3d_spatial.py TAG:snapkey:title ...  -> figures/panels/<OUT>.pdf (default figFE3)"""
+"""Deformed OpenSees models of T3 and R1 for the supplement.
+usage: OUT=name python3 fe_fig3d_spatial.py TAG:snapkey:title ..."""
 import sys, os, json, numpy as np; from pathlib import Path
 import pyvista as pv
 import multihazard as mh

@@ -1,4 +1,4 @@
-"""Robustness of the conclusions to the failure model (revision): tension rupture ratio r_u (1.32, 1.15, 1.0), post-buckling
+"""Robustness of the conclusions to the failure model: tension rupture ratio r_u (1.32, 1.15, 1.0), post-buckling
 residual force (0 or 30 percent of the buckling capacity) and collapse threshold (15 or 30 percent of the members failed);
 base uniform-zone fire of the main study, critical temperature on the grid 300-700 C."""
 import sys, json, numpy as np; from pathlib import Path

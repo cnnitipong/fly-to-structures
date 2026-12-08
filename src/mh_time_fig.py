@@ -1,4 +1,4 @@
-"""Figures of the time-domain fire analysis and the paired comparison (revision)."""
+"""Figures of the time-domain fire analysis and the paired comparison."""
 import json, numpy as np
 from webstyle import *
 from pathlib import Path; import mh_time as MT

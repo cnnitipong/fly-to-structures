@@ -1,8 +1,5 @@
-"""Parametric and case-study extension of the multi-hazard study (impact -> fire -> cooling with cascading failure).
-simulate2 generalises multihazard.simulate: fire-zone radius, actuator stroke, control window, heating increments,
-target utilisation, load ratio in the fire situation, member slenderness, fraction of actuated members and sensor noise.
-The critical temperature is the highest fire temperature of the grid survived with every lower one survived
-(20 C when the impact stage already collapses)."""
+"""Parametric study: fire radius, stroke, control window, heating steps, target utilisation, load ratio,
+slenderness, fraction of actuated members and sensor noise."""
 import sys, json, itertools, numpy as np; from pathlib import Path
 from model import Truss, hop_mask; import multihazard as mh
 from run_all_helpers import lp_opt

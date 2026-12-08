@@ -1,5 +1,4 @@
-"""Clearer method/theory graphics and redrawn panels (v7): method schematic, theory schematics, overview arrows,
-single-row procedure, and sparse views of the spatial truss."""
+"""Method and theory schematics and redrawn panels."""
 import json, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Circle; from mpl_toolkits.mplot3d.art3d import Line3DCollection
 from pathlib import Path; from model import Truss, hop_mask

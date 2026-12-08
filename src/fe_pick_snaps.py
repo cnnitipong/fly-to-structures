@@ -1,10 +1,5 @@
-"""Choose one case per spatial system (T3, R1) for the deformed-shape figures of the Supplementary material and write
-  - a job list (stdout): NAME CASE CTRL THMAX TAG, for fe_snap.py
-  - the render specs:    data/fe_snap_specs_<NAME>.txt (TAG:snapkey:title, for fe_fig3d_spatial.py)
-  - the LaTeX block:     tex/supp_fig3d.tex
-Case choice: the largest OpenSees lead of two-hop over self-only control; ties broken by the hotter two-hop result.
-Both controllers are shown at the same fire, 50 C above the cooler of their OpenSees critical temperatures, so that the
-weaker one has collapsed (last converged state) where the stronger may survive."""
+"""Pick one case per spatial system (largest lead of two-hop over self-only) and write the snapshot jobs,
+the render specs and tex/supp_fig3d.tex."""
 import json; from pathlib import Path
 import fe_load
 root=Path(__file__).resolve().parent.parent

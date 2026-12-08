@@ -1,7 +1,5 @@
-"""Brain-broadcast reweighting (Lawson-type IRLS towards the minimax/LP solution).
-Each member's overload signal is weighted by (e_j / e_ref)^(p-2): with e_ref the GLOBAL largest overload, broadcast by one
-'descending' channel after one 'ascending' report per member (whole-CNS brain-VNC hierarchy), or with e_ref the largest
-overload a member hears locally (no brain)."""
+"""Broadcast reweighting towards the minimax solution: overloads weighted by (e/e_ref)^(p-2),
+e_ref global (broadcast) or local."""
 import json, numpy as np; from pathlib import Path; from model import Truss, hop_mask
 root=Path(__file__).resolve().parent.parent; R=json.load(open(root/'data/results.json'))
 def ctrl(fd,S,Ad,act,mask,dm,p=2,ref='global',steps=1500,gain=0.2,target=0.95):

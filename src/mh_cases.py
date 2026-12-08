@@ -1,7 +1,4 @@
-"""Additional case-study structures for the multi-hazard study: an X-braced Pratt bridge truss, a double-layer square-on-square
-space grid roof and an X-braced multi-storey frame. Each is sized fully stressed (80 percent, minimum area 25 percent of the
-largest), the twelve most loaded members are candidate impact cases (identical responses counted once), and every case is run
-through impact -> fire -> cooling for each controller (mh_param.simulate2 with the base parameters) with the ideal LP bound."""
+"""Further structures: Pratt bridge B1, space grid roof R1 and braced frame F1, run through impact, fire and cooling."""
 import sys, json, numpy as np; from pathlib import Path
 import multihazard as mh, mh_param as mp; from model import hop_mask; from run_all_helpers import lp_opt
 from scipy.optimize import linprog

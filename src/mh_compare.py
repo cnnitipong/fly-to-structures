@@ -1,10 +1,5 @@
-"""Comparison of the fly-inspired local law with alternative strategies in the impact -> fire -> cooling sequence:
-passive strengthening (all areas x alpha, no actuators), passive fire protection (steel temperature reduced to
-20 + eta (theta - 20)), an online centralised LP controller (intact, or lost when the fire starts), decentralised model
-predictive control (members in turn solve an LP over their own elongation with the constraints of all members within two
-hops, sequential sweeps),
-consensus ADMM on the two-hop-truncated LP with R message rounds per control window, and two-hop control that loses
-the sensors and actuators of heated members (local electronics destroyed by the fire)."""
+"""Other strategies under impact, fire and cooling: strengthening, fire protection, online LP, DMPC, ADMM,
+and two-hop control that loses the devices of heated members."""
 import sys, json, numpy as np; from pathlib import Path; from scipy.optimize import linprog
 from model import Truss, hop_mask; import multihazard as mh; import mh_param as mp
 root=Path(__file__).resolve().parent.parent

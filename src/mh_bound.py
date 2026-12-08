@@ -1,7 +1,5 @@
-"""Ideal bound for the multi-hazard study: for each recoverable case and fire temperature, the smallest peak ratio any
-controller could reach (LP over the actuator elongations, asymmetric tension/compression capacities, stroke limits),
-with no member failure except the impact: the ratio is taken against the rupture limit r_u f_y in tension and the
-buckling capacity in compression, so a value <= 1 means that no member fails. Also ablations on T2: fire with strength/stiffness loss only, thermal strain only."""
+"""LP bound for the multi-hazard study: smallest peak ratio any controller could reach at each fire temperature
+(rupture limit in tension, buckling capacity in compression). Also two ablations on T2."""
 import json, numpy as np; from pathlib import Path; from scipy.optimize import linprog
 from model import Truss, hop_mask; import multihazard as mh
 root=Path(__file__).resolve().parent.parent
