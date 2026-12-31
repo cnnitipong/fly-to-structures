@@ -28,7 +28,8 @@ for S in T1 T2 T3 B1 R1 F1; do python3 mh_time.py $S prot_0.6; done
 for S in T1 T2; do python3 mh_time.py $S prot_1.0 none,self,2hop,central,2hop_brain; done
 python3 mh_time.py T1 unprot_0.6 none,self,2hop,central,2hop_brain; python3 mh_time_fig.py
 for T in T1 T2; do python3 mh_robust.py $T; done
-python3 fig_insect3d.py
+python3 mh_prototype.py; for S in T1 T2 T3 R1 F1; do python3 mh_diagnosis.py $S; done
+python3 fig_insect3d.py; python3 truss_figures.py
 
 # OpenSees (needs requirements-fe.txt)
 python3 fe_member.py

@@ -60,13 +60,14 @@ E=[(i,i+1) for i in range(nx-1)]+[(nx+i,nx+i+1) for i in range(nx-1)]+[(i,nx+i) 
 me=E.index((2,nx+2)); hop=lambda e,f: len(set(e)&set(f))>0
 h1=[k for k,e in enumerate(E) if k!=me and hop(e,E[me])]; h2=[k for k,e in enumerate(E) if k!=me and k not in h1 and any(hop(e,E[j]) for j in h1)]
 for k,(a,b) in enumerate(E):
-    c,lw=(PINK,3.0) if k==me else ((INK,1.8) if k in h1 else ((MUTED,1.2) if k in h2 else (LIGHT,0.8)))
+    c,lw=(PINK,1.8) if k==me else ((INK,1.8) if k in h1 else ((MUTED,1.2) if k in h2 else (LIGHT,0.8)))
     bx.plot(*zip(Xn[a],Xn[b]),color=c,lw=lw,solid_capstyle='round',zorder=3 if k==me else 2)
-bx.scatter(Xn[:,0],Xn[:,1],s=10,color='white',ec=INK,lw=0.7,zorder=4)
-m=(Xn[2]+Xn[nx+2])/2; bx.scatter(*m,s=34,color='white',ec=PINK,lw=1.4,zorder=5); bx.text(m[0]+0.1,m[1],'  $i$',fontsize=8,color=PINK,va='center',zorder=6)
+    m,u=(Xn[a]+Xn[b])/2,(Xn[b]-Xn[a])/np.linalg.norm(Xn[b]-Xn[a]); bx.plot(*zip(m-0.2*u,m+0.2*u),color=c,lw=6.0 if k==me else lw+2.2,solid_capstyle='butt',zorder=4)   # the actuator
+bx.scatter(Xn[:,0],Xn[:,1],s=9,color=INK,lw=0,zorder=5)
+m=(Xn[2]+Xn[nx+2])/2; bx.text(m[0]+0.02,m[1],'  $i$',fontsize=8,color=PINK,va='center',zorder=6)
 bx.set_xlim(-0.3,nx-0.7); bx.set_ylim(-0.35,1.3)
 fig.text(0.62,0.95,'b',fontsize=10,fontweight='bold')
-H2=[Line2D([],[],color=PINK,lw=3,label='actuated member $i$  (leg)'),Line2D([],[],color=INK,lw=1.8,label='one joint away  (adjacent legs)'),
-    Line2D([],[],color=MUTED,lw=1.2,label='two joints away'),Line2D([],[],color=LIGHT,lw=0.8,label='not heard')]
+H2=[Line2D([],[],color=PINK,lw=1.8,label='member $i$  (leg)'),Line2D([],[],color=INK,lw=1.8,label='one joint away  (adjacent legs)'),
+    Line2D([],[],color=MUTED,lw=1.2,label='two joints away'),Line2D([],[],color=LIGHT,lw=0.8,label='not heard'),Line2D([],[],color=MUTED,lw=5,label='actuator (short bar)')]
 bx.legend(handles=H2,loc='upper center',bbox_to_anchor=(0.5,-0.02),fontsize=6.6,frameon=False,ncol=1,handlelength=2.2)
 save(fig,'figINSECT',P)

@@ -33,4 +33,14 @@ When the devices of the heated members fail and lock, the cool members can still
 
 \input{supp_table_zone}
 
+\section{Truss with the topology of a tested prototype}\label{s:proto}
+Truss P1 has the topology, the dimensions (6.6\,m span, 1\,m width, 0.158\,m depth) and the twelve actuator positions of the shape-morphing prototype of Reksowardojo et al.\ (Structural Control and Health Monitoring, 2025, 8827609). Its redundancy matrix has the published pattern: degree of indeterminacy 4, zero redundancy in elements 14 to 18 and 50 to 54, and one in elements 13 and 19. The individual sections are not published, so the members are sized by the rule of the other systems, for equal loads at the ten inner top nodes; P1 is therefore not a model of the prototype itself. The 36 members whose loss leaves no mechanism and that carry load are removed in turn, and the fire zone has a radius of 1.5 bays. Table~\ref{tab:s_proto} gives the results. Two-hop control has a lower critical temperature than no control in no case. The gain is smaller than on the other systems, because the truss is only four times redundant: most chord losses collapse it under every controller. The truss is also shallow, with a linear deflection of 0.11\,m under the design load against a depth of 0.158\,m, so that the linear analysis is only indicative here.
+
+\input{supp_table_proto}
+
+\section{Wrong location of the damage}\label{s:diag}
+The online centralised LP depends on a model of the damaged truss. It was run with a model at the current temperatures that has the right member removed, no member removed (damage missed), or the wrong member removed, namely the one whose loss changes the forces of the intact truss in the most similar way. The controller reads the true forces and re-solves the LP four times per window; the truss responds with the exact matrix, and members that fail later are known to the controller. Table~\ref{tab:s_diag} compares it with Eq.~(2) of the paper on the matrix of the intact truss at 20\dC. On T1, T2 and F1 one solution per window instead of four gives the same result when the location is right or missed, so T3 with the right member removed was solved once per window. A more cautious controller, which makes 20 percent of the computed move and re-solves 20 times per window, was tried on two cases of T1 and three of T2 at 150\dC: with the damage missed all five still collapse at the impact, and with the right member removed all five survive. In the missed case the LP also counts on the actuator of the lost member, which no longer acts.
+
+\input{supp_table_diag}
+
 \end{document}

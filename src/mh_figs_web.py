@@ -112,29 +112,6 @@ a1.axhline(1.0,color=PINK,lw=0.8,ls=':'); a1.set_ylim(0.85,1.8); a1.set_ylabel('
 for xx,tt_ in ((nI*5,'IMPACT'),((nI+nF/2)*10,'HEATING'),((nI+1.5*nF)*10,'COOLING')): a1.text(xx,1.72,tt_,ha='center',fontsize=7,color=MUTED,**mono)
 a1.plot([],[],ls='',marker='X',ms=7,color=MUTED,mec='w',label='collapse'); a1.legend(loc='upper center',bbox_to_anchor=(0.5,-0.25),ncol=3,fontsize=7.3)
 save(fig,'figMH_e',P)
-# ---- (k) cascade and stress states, T2 member 103, 450 C
-r2=mh.R['T2']; T=Truss(tuple(r2['shape']),r2['load_nodes']); A=np.array(r2['A']); FS=mh.Fast(T); f0,u,_,_=FS.solve(A/T.L,np.zeros(T.M)); u0=np.abs(u).max()
-X=T.nodes; mid=(X[T.el[:,0]]+X[T.el[:,1]])/2; e0=103; zone=np.where(np.linalg.norm(mid-mid[e0],axis=1)<=1.5)[0]; zone=zone[zone!=e0]
-sup=[n for n in range(T.N) if X[n,0]==0]; ld=r2['load_nodes']
-sn0=[]; o0=mh.simulate(T,FS,A,e0,zone,450,None,2,u0,snaps=sn0); sn2=[]; o2=mh.simulate(T,FS,A,e0,zone,450,hop_mask(T.NB,2),2,u0,snaps=sn2)
-fig,axs=plt.subplots(3,1,figsize=(6.8,6.9)); plt.subplots_adjust(hspace=0.32,bottom=0.1)
-cmap=matplotlib.colors.LinearSegmentedColormap.from_list('w',[INK,PINK]); fT=np.array(o0['fail_T'])
-fcol={e:(INK if t<=20 else cmap((t-20)/430)) for e,t in zip(o0['failed'],fT)}
-s=sn0[-1]; truss(axs[0],X,T.el,r=s['r'],f=s['f'],removed=e0,failed=o0['failed'],zone=zone,supports=sup,loads=ld,fcol=fcol)
-axs[0].set_title(f"(a) no control · {sum(fT<=20)} fail at the impact"+(f", {sum(fT>20)} in the fire" if sum(fT>20) else " and leave a mechanism: collapse"),loc='left',fontsize=8)
-s=[q for q in sn2 if q['stage']=='fire'][0]; truss(axs[1],X,T.el,r=s['r'],f=s['f'],act=s['dc'],removed=e0,zone=zone,supports=sup,loads=ld)
-axs[1].set_title(f"(b) two-hop control at 450 °C · peak ratio {s['r'].max():.2f}, no failure",loc='left',fontsize=8)
-s=sn2[-1]; truss(axs[2],X,T.el,r=s['r'],f=s['f'],act=s['dc'],removed=e0,supports=sup,loads=ld)
-axs[2].set_title(f"(c) two-hop control after cooling · peak ratio {s['r'].max():.2f}, residual capacity {o2['lam']/1.25:.2f} of intact",loc='left',fontsize=8)
-for ax in axs: ax.set_xlim(-0.5,12.5); ax.set_ylim(-0.6,4.3)
-from matplotlib.lines import Line2D
-H=[Line2D([],[],color=MID,lw=1.6,label='tension'),Line2D([],[],color=MID,lw=1.6,ls=(0,(3,2)),label='compression'),Line2D([],[],color=PINK,lw=2.2,label='over the limit'),
-   Line2D([],[],color=PINK_L,lw=6,label='heated zone'),Line2D([],[],ls='',marker='o',mfc='w',mec=INK,ms=4,label='actuated member'),
-   Line2D([],[],color=INK,lw=2.6,marker='o',mfc='w',ms=4,label='failed at impact'),Line2D([],[],color=PINK,lw=2.6,marker='o',mfc='w',ms=4,label='failed in fire'),
-   Line2D([],[],ls='',marker='x',color=INK,ms=6,mew=2,label='removed member')]
-fig.legend(handles=H,loc='lower center',ncol=4,bbox_to_anchor=(0.5,0.02),fontsize=7,handlelength=2.2)
-save(fig,'figMH_k',P)
-json.dump(dict(none_failed=len(o0['failed']),none_impact=int(sum(fT<=20)),hop2_peak_fire=float([q for q in sn2 if q['stage']=='fire'][0]['r'].max()),hop2_peak_cooled=float(sn2[-1]['r'].max()),hop2_lam=o2['lam']/1.25,hop2_failed=len(o2['failed'])),open(root/'data/figMH_k.json','w'))
 # ---- (l) distribution of critical temperatures over all cases and repair demand
 C={n:json.load(open(root/f'data/mhc_{n}.json')) for n in ['B1','R1','F1']}
 rows=[]
